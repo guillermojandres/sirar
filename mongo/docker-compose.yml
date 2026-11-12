@@ -1,0 +1,17 @@
+services:
+  mongo-standalone:
+    image: mongo:7.0
+    container_name: mongo-standalone-container
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin_secret
+      MONGO_INITDB_DATABASE: sirar_nosql_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-dev-data:/data/db
+      - ./seed_nosql_events.js:/docker-entrypoint-initdb.d/seed_nosql_events.js:ro
+
+volumes:
+  mongo-dev-data:

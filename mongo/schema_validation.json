@@ -1,0 +1,29 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["estudianteId", "moduloId", "tipo", "fecha", "duracionMin"],
+    "properties": {
+      "estudianteId": {
+        "bsonType": "string",
+        "description": "Identificador único del estudiante (ej. EST-1)"
+      },
+      "moduloId": {
+        "bsonType": "string",
+        "description": "Código del módulo (ej. MOD-1)"
+      },
+      "tipo": {
+        "enum": ["acceso", "entrega_tarea", "foro", "descarga_material"],
+        "description": "Tipo de evento registrado"
+      },
+      "fecha": {
+        "bsonType": "date",
+        "description": "Fecha y hora del evento"
+      },
+      "duracionMin": {
+        "bsonType": "int",
+        "minimum": 1,
+        "description": "Duración de la interacción en minutos"
+      }
+    }
+  }
+}
