@@ -1,0 +1,19 @@
+services:
+  postgres-standalone:
+    image: postgres:16-alpine
+    container_name: postgres-standalone-container
+    restart: always
+    environment:
+      POSTGRES_DB: sirar_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+      - ./01_schema_oltp.sql:/docker-entrypoint-initdb.d/01_schema_oltp.sql:ro
+      - ./02_schema_dw.sql:/docker-entrypoint-initdb.d/02_schema_dw.sql:ro
+      - ./04_seed_oltp.sql:/docker-entrypoint-initdb.d/04_seed_oltp.sql:ro
+
+volumes:
+  postgres-dev-data:
