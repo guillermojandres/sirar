@@ -12,6 +12,7 @@ Base de datos relacional OLTP (10 entidades en 3FN) y Data Warehouse analítico 
 | `03_views_and_cubes.sql` | Vista materializada `dw.mv_resumen_rendimiento` para los 3 reportes del Coordinador |
 | `04_seed_oltp.sql` | Pensum real IDS: 44 módulos, 42 prerrequisitos, 200 estudiantes, ~1220 inscripciones |
 | `05_etl_load_dw.sql` | Pipeline ETL: dimensiones desde OLTP + hechos desde OLTP + carga CSV + refresh vista |
+| `06_consultas_avanzadas_oltp.sql` | 6 consultas SQL avanzadas: ventana DENSE_RANK, vista vw_avance_estudiante, función fn_calcular_promedio_acumulado, subconsultas correlacionadas, CTE recursivo de impacto, análisis de riesgo R4+R5 |
 | `notas_historicas.csv` | 500 calificaciones históricas (ciclos 2023-01/2023-02) como segunda fuente ETL |
 
 ## Arranque Rápido
@@ -21,7 +22,7 @@ Base de datos relacional OLTP (10 entidades en 3FN) y Data Warehouse analítico 
    cd postgres
    docker-compose up -d
    ```
-   Los 5 scripts SQL se ejecutan automáticamente en orden (01→02→03→04→05) al iniciar el contenedor por primera vez.
+   Los 6 scripts SQL se ejecutan automáticamente en orden (01→02→03→04→05→06) al iniciar el contenedor por primera vez.
 
 2. **Verificar las tablas OLTP:**
    ```bash
@@ -70,6 +71,30 @@ Base de datos relacional OLTP (10 entidades en 3FN) y Data Warehouse analítico 
      SELECT * FROM dw.dim_estudiante LIMIT 5;
    "
    ```
+
+## Consultas SQL Avanzadas (06)
+
+Las consultas 2 y 3 crean objetos persistentes (vista y función). Las demás son consultas de demostración.
+
+**Probar la vista de avance estudiantil (R5):**
+```bash
+docker exec -i postgres-standalone-container psql -U postgres -d sirar_db -c "
+  SELECT carnet, estudiante, cohorte, modulos_aprobados, porcentaje_avance_carrera
+  FROM vw_avance_estudiante ORDER BY porcentaje_avance_carrera DESC LIMIT 10;
+"
+```
+
+**Probar la función de promedio acumulado:**
+```bash
+docker exec -i postgres-standalone-container psql -U postgres -d sirar_db -c "
+  SELECT * FROM fn_calcular_promedio_acumulado('240001');
+"
+```
+
+**Re-ejecutar todas las consultas avanzadas:**
+```bash
+docker exec -i postgres-standalone-container psql -U postgres -d sirar_db -f /docker-entrypoint-initdb.d/06_consultas_avanzadas_oltp.sql
+```
 
 ## Re-ejecutar el ETL Manualmente
 

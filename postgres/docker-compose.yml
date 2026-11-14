@@ -16,6 +16,7 @@ services:
       - ./03_views_and_cubes.sql:/docker-entrypoint-initdb.d/03_views_and_cubes.sql:ro
       - ./04_seed_oltp.sql:/docker-entrypoint-initdb.d/04_seed_oltp.sql:ro
       - ./05_etl_load_dw.sql:/docker-entrypoint-initdb.d/05_etl_load_dw.sql:ro
+      - ./06_consultas_avanzadas_oltp.sql:/docker-entrypoint-initdb.d/06_consultas_avanzadas_oltp.sql:ro
       - ./notas_historicas.csv:/data/notas_historicas.csv:ro
 
 volumes:
