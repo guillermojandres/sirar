@@ -13,7 +13,10 @@ services:
       - postgres-dev-data:/var/lib/postgresql/data
       - ./01_schema_oltp.sql:/docker-entrypoint-initdb.d/01_schema_oltp.sql:ro
       - ./02_schema_dw.sql:/docker-entrypoint-initdb.d/02_schema_dw.sql:ro
+      - ./03_views_and_cubes.sql:/docker-entrypoint-initdb.d/03_views_and_cubes.sql:ro
       - ./04_seed_oltp.sql:/docker-entrypoint-initdb.d/04_seed_oltp.sql:ro
+      - ./05_etl_load_dw.sql:/docker-entrypoint-initdb.d/05_etl_load_dw.sql:ro
+      - ./notas_historicas.csv:/data/notas_historicas.csv:ro
 
 volumes:
   postgres-dev-data:
