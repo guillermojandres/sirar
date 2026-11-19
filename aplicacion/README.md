@@ -1,0 +1,104 @@
+# SIRAR · Aplicación web, API y estructuras de datos
+
+Servicio `aplicacion/` del monorepo SIRAR: ASP.NET Core MVC + Web API (.NET 10 LTS), EF Core (Npgsql) y MongoDB.Driver.
+
+## Arquitectura en capas
+
+| Proyecto | Capa | Contenido |
+|---|---|---|
+| `SIRAR.Core` | Lógica de negocio | Biblioteca de estructuras propias B1–B7 (`Structures/`), entidades, reglas R1–R7 (`Services/`), interfaces de repositorio (`Abstractions/`). No depende de EF, HTTP ni MongoDB. |
+| `SIRAR.Infrastructure` | Acceso a datos | `SirarDbContext` (database-first sobre las tablas de `postgres/`), repositorios EF, agregaciones MongoDB, ETL en C#, script `Sql/07_app_extensions.sql`. |
+| `SIRAR.Web` | Presentación | Controladores MVC por rol, API REST (`Controllers/Api`), vistas Razor + Bootstrap 5.3, seguridad cookie + JWT, Swagger. |
+| `SIRAR.Tests` | Calidad | Pruebas de estructuras y de las reglas R1 y R3. |
+
+Flujo: `HTTP → middleware (auth, auditoría) → Controller → Service (Core) → Repository (interfaz Core, implementación Infrastructure) → PostgreSQL / MongoDB`.
+
+### Estructuras propias (Parte B)
+
+| # | Clase | Uso |
+|---|---|---|
+| B1 | `DirectedGraph` | Prerrequisitos (lista de adyacencia), BFS, DFS, detección de ciclos (R3), módulos bloqueados |
+| B2 | `RecursiveRoutes` | Cadena completa de prerrequisitos y ruta crítica (con memo y límite de profundidad) |
+| B3 | `BinarySearchTree` | Índice de estudiantes por carnet (inserción balanceada, 3 recorridos, altura) |
+| B4 | `LinkedQueue` | Cola de alertas pendientes (`AlertQueue`) |
+| B5 | `LinkedStack` | Simulador de matrícula con deshacer |
+| B6 | `SortedLinkedList` | Historial académico ordenado por ciclo |
+| B7 | `Sorting` / `Searching` / `BenchmarkRunner` | Burbuja, Quicksort, Heapsort, búsqueda secuencial y binaria, benchmark |
+
+No se usan `List<T>`, `Queue<T>`, `Stack<T>`, `Dictionary` ni `HashSet` dentro de las estructuras ni de los servicios de Core.
+
+## Arranque rápido (todo el sistema)
+
+Desde la raíz del monorepo:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+- Web: http://localhost:8080
+- Swagger: http://localhost:8080/swagger
+- Health: http://localhost:8080/health
+
+Al iniciar, la app aplica `07_app_extensions.sql` (idempotente) y crea las cuentas demo.
+
+## Solo la aplicación (bases en la nube)
+
+```bash
+cd aplicacion
+cp .env.example .env   # completar Neon / Atlas / Jwt__Key
+docker compose up -d --build
+```
+
+## Cuentas de demostración
+
+Contraseña de todas: valor de `Seed__DemoPassword` (por defecto `Sirar2026!`).
+
+| Rol | Usuario |
+|---|---|
+| Administrador | `admin` |
+| Coordinador | `coordinador` |
+| Estudiante | su carnet (p. ej. `240061`) |
+
+## API REST
+
+Obtener token:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"usuario":"coordinador","contrasena":"Sirar2026!"}'
+```
+
+| Método | Ruta | Rol |
+|---|---|---|
+| POST | `/api/auth/token` | Público |
+| GET | `/api/estudiantes/{carnet}/avance` | Estudiante (propio), staff |
+| GET | `/api/estudiantes/{carnet}/modulos-disponibles` | Estudiante (propio), staff |
+| GET | `/api/estudiantes/{carnet}/malla` · `/historial` · `/alertas` | Estudiante (propio), staff |
+| GET | `/api/modulos` · `/api/modulos/{codigo}/prerrequisitos` | Autenticado |
+| POST/PUT/DELETE | `/api/modulos` | Administrador |
+| POST/DELETE | `/api/prerrequisitos` | Administrador (422 si forma ciclo, R3) |
+| GET/POST/DELETE | `/api/simulador` · `/agregar` · `/deshacer` · `/validar` | Estudiante (propio) |
+| GET | `/api/alertas?estado=pendiente` · `/api/alertas/cola` | Coordinador, Administrador |
+| PUT | `/api/alertas/{id}/atender` · `/api/alertas/cola/atender-siguiente` | Coordinador, Administrador |
+| POST | `/api/alertas/generar` | Coordinador, Administrador |
+| GET | `/api/reportes/tasa-aprobacion` · `promedio-cohorte` · `cuellos-botella` · `kpis` · `actividad-modulos` · `actividad-semanal/{id}` | Coordinador, Administrador |
+| POST | `/api/etl/ejecutar` | Coordinador, Administrador |
+| GET/PUT | `/api/parametros` | Staff / Administrador |
+| GET | `/api/benchmark` | Coordinador, Administrador |
+
+Errores en formato `ProblemDetails` (400, 401, 403, 404, 409, 422, 500).
+
+## Variables de entorno
+
+Ver `.env.example`. Ninguna credencial vive en el repositorio; en la nube se cargan como variables/secretos del proveedor.
+
+## Despliegue en la nube (Render + Neon + Atlas)
+
+1. **Neon**: crear la base `sirar_db` y ejecutar en orden los scripts `postgres/01` a `06` (`07` lo aplica la app al iniciar).
+2. **Atlas M0**: crear el clúster y cargar `mongo/seed_nosql_events.js` con `mongosh "<uri>" mongo/seed_nosql_events.js`.
+3. **Render**: New → Blueprint con `render.yaml` (o Web Service → Docker, root `aplicacion`). Definir `ConnectionStrings__Postgres` (con `SSL Mode=Require`), `MongoDb__ConnectionString` y `Jwt__Key`. Health check: `/health`.
+4. Entrar como `coordinador`, pulsar **Ejecutar ETL** y **Generar alertas**.
+
+Plan gratuito de Render: el servicio se suspende tras 15 min sin tráfico y tarda ~1 min en despertar; abrir la URL unos minutos antes de la defensa.

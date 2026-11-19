@@ -1,0 +1,21 @@
+# Render blueprint (free web service from Dockerfile)
+# Move to repo root when deploying from the monorepo.
+services:
+  - type: web
+    name: sirar
+    runtime: docker
+    plan: free
+    rootDir: aplicacion
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ConnectionStrings__Postgres
+        sync: false
+      - key: MongoDb__ConnectionString
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Seed__DemoPassword
+        sync: false
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production

@@ -1,0 +1,99 @@
+# SIRAR - full stack: web app + PostgreSQL (OLTP + DW) + MongoDB
+# Usage: cp .env.example .env && docker compose up -d --build
+
+name: sirar
+
+networks:
+  sirar-network:
+    driver: bridge
+
+volumes:
+  sirar-postgres-data:
+  sirar-mongo-data:
+  sirar-web-keys:
+
+services:
+  sirar-postgres:
+    image: postgres:16-alpine
+    container_name: sirar-postgres-container
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sirar_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: ${TZ:-America/El_Salvador}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - sirar-postgres-data:/var/lib/postgresql/data
+      - ./postgres/01_schema_oltp.sql:/docker-entrypoint-initdb.d/01_schema_oltp.sql:ro
+      - ./postgres/02_schema_dw.sql:/docker-entrypoint-initdb.d/02_schema_dw.sql:ro
+      - ./postgres/03_views_and_cubes.sql:/docker-entrypoint-initdb.d/03_views_and_cubes.sql:ro
+      - ./postgres/04_seed_oltp.sql:/docker-entrypoint-initdb.d/04_seed_oltp.sql:ro
+      - ./postgres/05_etl_load_dw.sql:/docker-entrypoint-initdb.d/05_etl_load_dw.sql:ro
+      - ./postgres/06_consultas_avanzadas_oltp.sql:/docker-entrypoint-initdb.d/06_consultas_avanzadas_oltp.sql:ro
+      - ./postgres/07_app_extensions.sql:/docker-entrypoint-initdb.d/07_app_extensions.sql:ro
+      - ./postgres/notas_historicas.csv:/data/notas_historicas.csv:ro
+    healthcheck:
+      # tcp check: the init-time server only listens on the unix socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    networks:
+      - sirar-network
+
+  sirar-mongo:
+    image: mongo:7.0
+    container_name: sirar-mongo-container
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-sirar_nosql_db}
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    volumes:
+      - sirar-mongo-data:/data/db
+      - ./mongo/seed_nosql_events.js:/docker-entrypoint-initdb.d/seed_nosql_events.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    networks:
+      - sirar-network
+
+  sirar-web:
+    build:
+      context: ./aplicacion
+      dockerfile: Dockerfile
+    image: sirar-web:latest
+    container_name: sirar-web-container
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Postgres: Host=sirar-postgres;Port=5432;Database=${POSTGRES_DB:-sirar_db};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      MongoDb__ConnectionString: mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD}@sirar-mongo:27017/?authSource=admin
+      MongoDb__Database: ${MONGO_DB:-sirar_nosql_db}
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (min 32 chars)}
+      Etl__CsvPath: /app/data/notas_historicas.csv
+      Etl__HashSalt: ${ETL_HASH_SALT:-}
+      Seed__ApplyExtensions: "true"
+      Seed__DemoUsers: ${SEED_DEMO_USERS:-true}
+      Seed__DemoPassword: ${DEMO_PASSWORD:?set DEMO_PASSWORD in .env}
+      TZ: ${TZ:-America/El_Salvador}
+    volumes:
+      - ./postgres/notas_historicas.csv:/app/data/notas_historicas.csv:ro
+      - sirar-web-keys:/home/app/.aspnet/DataProtection-Keys
+    depends_on:
+      sirar-postgres:
+        condition: service_healthy
+      sirar-mongo:
+        condition: service_healthy
+    networks:
+      - sirar-network

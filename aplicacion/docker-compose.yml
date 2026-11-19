@@ -1,0 +1,11 @@
+# standalone web app (cloud databases via .env)
+services:
+  web-standalone:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web-standalone-container
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
