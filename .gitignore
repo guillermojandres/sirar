@@ -1,0 +1,19 @@
+# secrets
+.env
+*.env
+!.env.example
+
+# .net build output
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+.vs/
+.vscode/
+
+# backups
+backups/
+
+# os
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SIRAR.Core/SIRAR.Core.csproj" />
+    <Project Path="src/SIRAR.Infrastructure/SIRAR.Infrastructure.csproj" />
+    <Project Path="src/SIRAR.Tests/SIRAR.Tests.csproj" />
+    <Project Path="src/SIRAR.Web/SIRAR.Web.csproj" />
+  </Folder>
+</Solution>
