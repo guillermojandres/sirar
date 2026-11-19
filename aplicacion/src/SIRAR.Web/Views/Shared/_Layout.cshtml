@@ -1,0 +1,86 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var title = ViewData["Title"] as string ?? "SIRAR";
+    var displayName = User.GetDisplayName();
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    var role = User.IsInRole(Roles.Administrator) ? Roles.Administrator : User.IsInRole(Roles.Coordinator) ? Roles.Coordinator : Roles.Student;
+    var csrf = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@csrf" />
+    <title>@title · SIRAR</title>
+    <script>
+        (() => {
+            let mode = 'system';
+            try { mode = localStorage.getItem('sirar-theme-preference') || 'system'; } catch { }
+            const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+        })();
+    </script>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar" aria-label="Navegación principal">
+            <partial name="_Navigation" model="role" />
+        </aside>
+
+        <div class="offcanvas offcanvas-start app-offcanvas" tabindex="-1" id="mobileNav" aria-label="Navegación">
+            <div class="app-sidebar">
+                <partial name="_Navigation" model="role" />
+            </div>
+        </div>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="btn btn-ghost btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Abrir menú">
+                    <i class="bi bi-list fs-4" aria-hidden="true"></i>
+                </button>
+                <div class="fw-semibold text-truncate">@title</div>
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle>
+                        <i class="bi bi-circle-half" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline" data-theme-label>Sistema</span>
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-ghost app-user" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
+                            <span class="app-avatar" aria-hidden="true">@initials</span>
+                            <span class="d-none d-md-flex flex-column text-start lh-sm">
+                                <span class="fw-semibold small">@displayName</span>
+                                <span class="text-muted" style="font-size:.75rem">@UiText.RoleLabel(role)</span>
+                            </span>
+                            <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text small text-muted">@User.Identity?.Name</span></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main class="app-content" id="main">
+                <partial name="_FlashMessages" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/api-client.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

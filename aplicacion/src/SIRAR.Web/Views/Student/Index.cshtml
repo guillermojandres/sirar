@@ -1,0 +1,89 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    var progress = Model.Progress;
+    var firstName = progress.FullName.Split(' ')[0];
+    var pending = Model.Alerts.Where(a => a.Status == AlertStatus.Pending).ToArray();
+}
+<partial name="Components/_PageHeader" model='new PageHeaderModel($"Hola, {firstName}", $"Carnet {progress.Carnet} · Cohorte {progress.Cohort} · Ciclo {progress.CurrentCycle} del plan", "bi-house")' />
+
+<partial name="_ProgressSummary" model="progress" />
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="cs-card h-100">
+            <div class="cs-card-header">
+                <div>
+                    <h2 class="cs-card-title">Progreso en la carrera</h2>
+                    <p class="cs-card-subtitle">Módulos aprobados sobre el total del plan de estudios.</p>
+                </div>
+                <partial name="Components/_RiskBadge" model="Model.RiskLevel" />
+            </div>
+            <div class="d-flex justify-content-between small mb-1"><span>Avance total</span><span class="tabular fw-semibold">@progress.CareerProgress.ToString("0.#")%</span></div>
+            <div class="cs-progress mb-3" role="progressbar" aria-valuenow="@progress.CareerProgress" aria-valuemin="0" aria-valuemax="100"><span style="width:@progress.CareerProgress.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+            <div class="d-flex justify-content-between small mb-1"><span>Avance esperado para su ciclo</span><span class="tabular fw-semibold">@progress.ExpectedProgress.ToString("0.#")%</span></div>
+            <div class="cs-progress @(progress.ExpectedProgress < 70 ? "is-warning" : "") mb-4" role="progressbar" aria-valuenow="@progress.ExpectedProgress" aria-valuemin="0" aria-valuemax="100"><span style="width:@Math.Min(100, progress.ExpectedProgress).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+
+            <h3 class="h6 fw-semibold mb-2">Ruta crítica pendiente</h3>
+            @if (progress.CriticalPath.Length == 0)
+            {
+                <p class="text-muted mb-0">No tiene módulos pendientes. ¡Plan completado!</p>
+            }
+            else
+            {
+                <p class="text-muted small">La cadena más larga de módulos pendientes encadenados por prerrequisitos: necesita al menos <strong class="text-body">@progress.CriticalPath.Length ciclos</strong> para completarla.</p>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    @for (var i = 0; i < progress.CriticalPath.Modules.Length; i++)
+                    {
+                        <span class="cs-chip rule-chip font-mono">@progress.CriticalPath.Modules[i]</span>
+                        @if (i < progress.CriticalPath.Modules.Length - 1)
+                        {
+                            <i class="bi bi-arrow-right text-muted" aria-hidden="true"></i>
+                        }
+                    }
+                </div>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a class="btn btn-primary" asp-action="Curriculum"><i class="bi bi-diagram-3" aria-hidden="true"></i>Ver malla curricular</a>
+                <a class="btn btn-outline-primary" asp-action="Simulator"><i class="bi bi-stack" aria-hidden="true"></i>Simular matrícula</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="cs-card h-100">
+            <div class="cs-card-header">
+                <div>
+                    <h2 class="cs-card-title">Mis alertas</h2>
+                    <p class="cs-card-subtitle">Generadas por el motor de reglas R4–R7.</p>
+                </div>
+            </div>
+            @if (pending.Length == 0)
+            {
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin alertas pendientes", "Su avance está dentro de lo esperado.", "bi-shield-check")' />
+            }
+            else
+            {
+                @foreach (var alert in pending)
+                {
+                    <div class="cs-card is-emphasis mb-2 p-3">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <partial name="Components/_RiskBadge" model="alert.RiskLevel" />
+                            <span class="small text-muted">@UiText.Date(alert.CreatedAt)</span>
+                        </div>
+                        <partial name="Components/_RuleChips" model="alert.AlertType" />
+                        @if (alert.Detail is not null)
+                        {
+                            <ul class="small text-muted mt-2 mb-0 ps-3">
+                                @foreach (var line in alert.Detail.Split(" | "))
+                                {
+                                    <li>@line</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                }
+                <p class="small text-muted mt-3 mb-0">Coordinación académica dará seguimiento a estas alertas.</p>
+            }
+        </div>
+    </div>
+</div>

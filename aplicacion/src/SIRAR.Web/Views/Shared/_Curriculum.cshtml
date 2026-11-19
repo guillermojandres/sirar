@@ -1,0 +1,65 @@
+@model CurriculumViewModel
+@{
+    var map = Model.Map;
+    var cycles = map.Modules.GroupBy(m => m.SuggestedCycle).OrderBy(g => g.Key);
+    var graphId = $"graph-{map.Progress.Carnet}";
+}
+<div class="cs-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
+        <ul class="nav cs-tabs mb-0" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#grid-pane" type="button" role="tab" aria-controls="grid-pane" aria-selected="true">
+                    <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>Por ciclo
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#graph-pane" data-graph-target="@graphId" type="button" role="tab" aria-controls="graph-pane" aria-selected="false">
+                    <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>Grafo de prerrequisitos
+                </button>
+            </li>
+        </ul>
+        <partial name="_StateLegend" />
+    </div>
+
+    <div class="tab-content pt-3">
+        <div class="tab-pane fade show active" id="grid-pane" role="tabpanel">
+            <div class="curriculum-board">
+                @foreach (var cycle in cycles)
+                {
+                    <section aria-label="Ciclo @cycle.Key">
+                        <div class="curriculum-column-title">
+                            <span>Ciclo @cycle.Key</span>
+                            @if (cycle.Key == map.Progress.CurrentCycle)
+                            {
+                                <span class="text-success">Actual</span>
+                            }
+                        </div>
+                        @foreach (var module in cycle)
+                        {
+                            <article class="module-card is-@UiText.StateKey(module.State)">
+                                <div class="module-code">@module.Code</div>
+                                <div class="module-name">@module.Name</div>
+                                <div class="module-meta">
+                                    <partial name="Components/_StateChip" model="module.State" />
+                                    <span class="tabular">@module.Credits UV@(module.LastGrade.HasValue ? $" · {module.LastGrade:0.00}" : "")</span>
+                                </div>
+                                @if (module.MissingPrerequisites.Length > 0)
+                                {
+                                    <div class="module-missing"><i class="bi bi-lock me-1" aria-hidden="true"></i>Requiere: @string.Join(", ", module.MissingPrerequisites)</div>
+                                }
+                                else if (module.Dependents >= 3 && module.State != ModuleState.Approved)
+                                {
+                                    <div class="module-missing"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Desbloquea @module.Dependents módulos</div>
+                                }
+                            </article>
+                        }
+                    </section>
+                }
+            </div>
+        </div>
+        <div class="tab-pane fade" id="graph-pane" role="tabpanel">
+            <p class="text-muted small mb-2">Toque un módulo para resaltar su cadena de prerrequisitos y los módulos que desbloquea. Arrastre para mover, use la rueda para acercar.</p>
+            <div class="graph-canvas" id="@graphId" data-curriculum-graph="/api/estudiantes/@map.Progress.Carnet/malla" data-colored="true"></div>
+        </div>
+    </div>
+</div>

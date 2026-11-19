@@ -1,0 +1,59 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Iniciar sesión";
+}
+<div class="auth-page">
+    <section class="auth-hero">
+        <div class="app-brand border-0 p-0">
+            <span class="app-brand-mark" aria-hidden="true"><i class="bi bi-signpost-split-fill"></i></span>
+            <span>
+                <span class="app-brand-name d-block">SIRAR</span>
+                <span class="app-brand-sub">Escuela de Computación · ITCA-FEPADE</span>
+            </span>
+        </div>
+        <div>
+            <h1>Tu ruta académica, <span>clara</span> y con alertas a tiempo.</h1>
+            <p class="text-muted mb-4" style="max-width:52ch">Sistema de Ruta Académica y Alerta de Rezago: integra notas, inscripciones y actividad del aula virtual para anticipar el rezago.</p>
+            <div class="auth-feature"><i class="bi bi-diagram-3" aria-hidden="true"></i><div>Malla curricular con módulos disponibles y bloqueados según prerrequisitos.</div></div>
+            <div class="auth-feature"><i class="bi bi-stack" aria-hidden="true"></i><div>Simulador de matrícula con validación de prerrequisitos y deshacer.</div></div>
+            <div class="auth-feature"><i class="bi bi-bell" aria-hidden="true"></i><div>Alertas tempranas por bloqueo, avance y baja actividad.</div></div>
+        </div>
+        <div class="small text-muted">Ingeniería en Desarrollo de Software · Datos sintéticos</div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <div class="cs-eyebrow">Bienvenido</div>
+                    <h2 class="h3 mb-0">Iniciar sesión</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Cambiar tema"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
+            </div>
+
+            <form asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="cs-alert cs-alert-error" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label">Usuario o carnet</label>
+                    <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="Username" class="small text-danger"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label">Contraseña</label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="small text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Ingresar <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            </form>
+
+            <div class="cs-card is-emphasis mt-4 demo-accounts">
+                <div class="fw-semibold mb-2 text-body"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Cuentas de demostración</div>
+                <div>Administrador: <code>admin</code></div>
+                <div>Coordinador: <code>coordinador</code></div>
+                <div>Estudiante: su <code>carnet</code></div>
+            </div>
+        </div>
+    </section>
+</div>

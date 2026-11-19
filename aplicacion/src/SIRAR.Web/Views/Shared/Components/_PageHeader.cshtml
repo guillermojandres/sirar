@@ -1,0 +1,14 @@
+@model PageHeaderModel
+<div class="cs-page-header">
+    <div>
+        @if (Model.Icon is not null)
+        {
+            <div class="cs-eyebrow"><i class="bi @Model.Icon me-1" aria-hidden="true"></i>SIRAR</div>
+        }
+        <h1 class="cs-page-title">@Model.Title</h1>
+        @if (Model.Subtitle is not null)
+        {
+            <p class="cs-page-subtitle">@Model.Subtitle</p>
+        }
+    </div>
+</div>

@@ -1,0 +1,12 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Acceso denegado";
+}
+<div class="auth-panel" style="min-height:100vh">
+    <div class="auth-card cs-card text-center">
+        <span class="cs-stat-icon tone-error mx-auto mb-3" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+        <h1 class="h3">Acceso denegado</h1>
+        <p class="text-muted">Su rol no tiene permisos para ver esta sección.</p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    </div>
+</div>

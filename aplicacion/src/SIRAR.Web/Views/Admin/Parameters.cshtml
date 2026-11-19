@@ -1,0 +1,28 @@
+@model ParametersViewModel
+@{
+    ViewData["Title"] = "Parámetros de alerta";
+}
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Parámetros de alerta", "Umbrales configurables de las reglas R2 y R4–R7. Los cambios aplican en la siguiente ejecución del motor de alertas.", "bi-sliders")' />
+
+<div class="row g-3">
+    @foreach (var parameter in Model.Parameters)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="cs-card h-100">
+                <div class="font-mono small text-muted mb-1">@parameter.Key</div>
+                <p class="fw-semibold mb-3">@parameter.Description</p>
+                <form asp-action="UpdateParameter" method="post" class="d-flex gap-2 align-items-end">
+                    <input type="hidden" name="key" value="@parameter.Key" />
+                    <div class="flex-grow-1">
+                        <label class="form-label" for="p-@parameter.Key">Valor</label>
+                        <input id="p-@parameter.Key" name="value" type="number" step="0.01" class="form-control tabular" value="@parameter.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(Model.CanEdit ? "" : "disabled") />
+                    </div>
+                    @if (Model.CanEdit)
+                    {
+                        <button type="submit" class="btn btn-outline-primary">Guardar</button>
+                    }
+                </form>
+            </div>
+        </div>
+    }
+</div>

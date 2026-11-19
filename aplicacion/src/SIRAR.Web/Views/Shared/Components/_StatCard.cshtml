@@ -1,0 +1,14 @@
+@model StatCardModel
+<div class="cs-card h-100">
+    <div class="cs-stat">
+        <span class="cs-stat-icon tone-@Model.Tone" aria-hidden="true"><i class="bi @Model.Icon"></i></span>
+        <div class="min-w-0">
+            <div class="cs-stat-label">@Model.Label</div>
+            <div class="cs-stat-value">@Model.Value</div>
+            @if (Model.Hint is not null)
+            {
+                <div class="cs-stat-hint">@Model.Hint</div>
+            }
+        </div>
+    </div>
+</div>

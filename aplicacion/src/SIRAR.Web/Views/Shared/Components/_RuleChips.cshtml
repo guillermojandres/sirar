@@ -1,0 +1,7 @@
+@model string
+<span class="d-inline-flex flex-wrap gap-1">
+    @foreach (var rule in Model.Split(',', StringSplitOptions.RemoveEmptyEntries))
+    {
+        <span class="cs-chip rule-chip">@UiText.RuleLabel(rule)</span>
+    }
+</span>

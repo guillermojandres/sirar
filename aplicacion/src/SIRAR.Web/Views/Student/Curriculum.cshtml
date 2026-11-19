@@ -1,0 +1,12 @@
+@model CurriculumViewModel
+@{
+    ViewData["Title"] = "Malla curricular";
+}
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Malla curricular", "Estado de cada módulo calculado con el grafo de prerrequisitos: aprobado, cursando, pendiente (por recursar), disponible o bloqueado.", "bi-diagram-3")' />
+<partial name="_ProgressSummary" model="Model.Map.Progress" />
+<partial name="_Curriculum" model="Model" />
+
+@section Scripts {
+    <script src="~/lib/cytoscape/cytoscape.min.js"></script>
+    <script src="~/js/pages/curriculum-graph.js" asp-append-version="true"></script>
+}

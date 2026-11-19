@@ -1,0 +1,66 @@
+using System.ComponentModel.DataAnnotations;
+using SIRAR.Core.Entities;
+using SIRAR.Core.Models;
+using SIRAR.Core.Services;
+
+namespace SIRAR.Web.ViewModels;
+
+public sealed record PageHeaderModel(string Title, string? Subtitle = null, string? Icon = null);
+
+public sealed record StatCardModel(string Label, string Value, string Icon, string Tone = "primary", string? Hint = null);
+
+public sealed record EmptyStateModel(string Title, string Message, string Icon = "bi-inbox");
+
+public sealed class LoginViewModel
+{
+    [Required(ErrorMessage = "Ingrese su usuario.")]
+    public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Ingrese su contraseña.")]
+    [DataType(DataType.Password)]
+    public string Password { get; set; } = string.Empty;
+
+    public string? ReturnUrl { get; set; }
+}
+
+public sealed record StudentDashboardViewModel(StudentProgress Progress, AlertView[] Alerts, string RiskLevel);
+
+public sealed record CurriculumViewModel(CurriculumMap Map, bool IsStaffView);
+
+public sealed record SimulatorViewModel(StudentProgress Progress, ModuleStatus[] Available, ModuleStatus[] AllModules, SimulationResult State);
+
+public sealed record HistoryViewModel(StudentProgress Progress, HistoryRecord[] Records);
+
+public sealed record CoordinatorDashboardViewModel(
+    DashboardKpis Kpis,
+    StudentRisk[] Ranking,
+    AlertView? Front,
+    int QueueCount,
+    StudentIndexStats IndexStats);
+
+public sealed record AlertQueueViewModel(AlertView? Front, AlertView[] Queue, AlertView[] Attended);
+
+public sealed record StudentSearchViewModel(string? Query, StudentSummary[] Results, StudentIndexStats Stats, bool Searched);
+
+public sealed record StudentDetailViewModel(CurriculumMap Map, HistoryRecord[] History, AlertView[] Alerts);
+
+public sealed class ModuleFormModel
+{
+    [Required(ErrorMessage = "El código es obligatorio."), StringLength(15)]
+    public string Code { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "El nombre es obligatorio."), StringLength(150)]
+    public string Name { get; set; } = string.Empty;
+
+    [Range(1, 10, ErrorMessage = "Entre 1 y 10 UV.")]
+    public int Credits { get; set; } = 4;
+
+    [Range(1, 12, ErrorMessage = "Entre 1 y 12.")]
+    public int SuggestedCycle { get; set; } = 1;
+}
+
+public sealed record ModulesViewModel(Module[] Modules, CurriculumEdge[] Edges);
+
+public sealed record PrerequisitesViewModel(Module[] Modules, CurriculumEdge[] Edges, bool HasCycle);
+
+public sealed record ParametersViewModel(SystemParameter[] Parameters, bool CanEdit);

@@ -1,0 +1,13 @@
+@{
+    Layout = "_AuthLayout";
+    var code = ViewData["Code"] as int? ?? 500;
+    ViewData["Title"] = code == 404 ? "Página no encontrada" : "Error";
+}
+<div class="auth-panel" style="min-height:100vh">
+    <div class="auth-card cs-card text-center">
+        <span class="cs-stat-icon tone-warning mx-auto mb-3" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+        <h1 class="h3">@(code == 404 ? "Página no encontrada" : "Ocurrió un error")</h1>
+        <p class="text-muted">Código @code. @(code == 404 ? "La dirección solicitada no existe." : "Intente nuevamente en unos momentos.")</p>
+        <a class="btn btn-primary" href="/">Volver al inicio</a>
+    </div>
+</div>

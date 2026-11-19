@@ -1,0 +1,72 @@
+@model ModulesViewModel
+@{
+    ViewData["Title"] = "Módulos";
+    var prerequisiteCount = Model.Edges.GroupBy(e => e.To).ToDictionary(g => g.Key, g => g.Count());
+}
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Módulos del plan de estudios", $"{Model.Modules.Length} módulos registrados. Los cambios invalidan el grafo en memoria y se reflejan de inmediato en la malla.", "bi-journal-bookmark")' />
+
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Nuevo módulo</h2></div>
+            <form asp-action="CreateModule" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="Code">Código</label>
+                    <input id="Code" name="Code" class="form-control text-uppercase" maxlength="15" required placeholder="COIDS4504" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Name">Nombre</label>
+                    <input id="Name" name="Name" class="form-control" maxlength="150" required />
+                </div>
+                <div class="row g-2 mb-4">
+                    <div class="col-6">
+                        <label class="form-label" for="Credits">Unidades valorativas</label>
+                        <input id="Credits" name="Credits" type="number" min="1" max="10" value="4" class="form-control" required />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="SuggestedCycle">Ciclo sugerido</label>
+                        <input id="SuggestedCycle" name="SuggestedCycle" type="number" min="1" max="12" value="1" class="form-control" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg" aria-hidden="true"></i>Crear módulo</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-xl-8">
+        <div class="cs-table-wrap" style="max-height:720px">
+            <table class="table cs-table table-hover">
+                <thead><tr><th>Código</th><th>Nombre</th><th class="text-end">UV</th><th class="text-end">Ciclo</th><th class="text-end">Prerreq.</th><th class="text-end">Acciones</th></tr></thead>
+                <tbody>
+                    @foreach (var module in Model.Modules)
+                    {
+                        var editId = $"edit-{module.Code}";
+                        <tr>
+                            <td class="font-mono">@module.Code</td>
+                            <td class="fw-semibold">@module.Name</td>
+                            <td class="text-end tabular">@module.Credits</td>
+                            <td class="text-end tabular">@module.SuggestedCycle</td>
+                            <td class="text-end tabular">@(prerequisiteCount.GetValueOrDefault(module.Code))</td>
+                            <td class="text-end text-nowrap">
+                                <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#@editId" aria-expanded="false" aria-controls="@editId" aria-label="Editar @module.Code"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+                                <form asp-action="DeleteModule" asp-route-code="@module.Code" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar el módulo @module.Code y sus prerrequisitos?');">
+                                    <button type="submit" class="btn btn-ghost btn-sm text-danger" aria-label="Eliminar @module.Code"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="@editId">
+                            <td colspan="6">
+                                <form asp-action="UpdateModule" asp-route-code="@module.Code" method="post" class="row g-2 align-items-end">
+                                    <input type="hidden" name="Code" value="@module.Code" />
+                                    <div class="col-md-6"><label class="form-label">Nombre</label><input name="Name" class="form-control" value="@module.Name" maxlength="150" required /></div>
+                                    <div class="col-6 col-md-2"><label class="form-label">UV</label><input name="Credits" type="number" min="1" max="10" class="form-control" value="@module.Credits" required /></div>
+                                    <div class="col-6 col-md-2"><label class="form-label">Ciclo</label><input name="SuggestedCycle" type="number" min="1" max="12" class="form-control" value="@module.SuggestedCycle" required /></div>
+                                    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Guardar</button></div>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

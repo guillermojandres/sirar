@@ -1,0 +1,6 @@
+<div class="curriculum-legend" aria-label="Leyenda de estados">
+    @foreach (var state in Enum.GetValues<ModuleState>())
+    {
+        <partial name="Components/_StateChip" model="state" />
+    }
+</div>

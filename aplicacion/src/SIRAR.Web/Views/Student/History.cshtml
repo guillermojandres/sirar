@@ -1,0 +1,51 @@
+@model HistoryViewModel
+@{
+    ViewData["Title"] = "Historial académico";
+    var groups = Model.Records.GroupBy(r => r.CycleCode);
+}
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Historial académico", "Recorrido de la lista enlazada (B6) ordenada por ciclo académico.", "bi-clock-history")' />
+
+@if (Model.Records.Length == 0)
+{
+    <div class="cs-card"><partial name="Components/_EmptyState" model='new EmptyStateModel("Sin registros", "Aún no tiene inscripciones registradas.", "bi-journal")' /></div>
+}
+else
+{
+    @foreach (var group in groups)
+    {
+        <div class="cs-card mb-3">
+            <div class="cs-card-header mb-3">
+                <h2 class="cs-card-title"><i class="bi bi-calendar3 me-2 text-success" aria-hidden="true"></i>Ciclo @group.Key</h2>
+                <span class="text-muted small">@group.Count() módulo(s) · @group.Sum(r => r.Credits) UV</span>
+            </div>
+            <div class="cs-table-wrap">
+                <table class="table cs-table">
+                    <thead><tr><th>Código</th><th>Módulo</th><th class="text-end">UV</th><th class="text-end">Nota</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        @foreach (var record in group)
+                        {
+                            <tr>
+                                <td class="font-mono">@record.ModuleCode</td>
+                                <td>@record.ModuleName</td>
+                                <td class="text-end tabular">@record.Credits</td>
+                                <td class="text-end tabular fw-semibold">@UiText.Grade(record.FinalGrade)</td>
+                                <td>
+                                    @{
+                                        var state = record.Status switch
+                                        {
+                                            GradeStatus.Approved => ModuleState.Approved,
+                                            GradeStatus.InProgress => ModuleState.InProgress,
+                                            GradeStatus.Withdrawn => ModuleState.Blocked,
+                                            _ => ModuleState.Pending
+                                        };
+                                    }
+                                    <span class="cs-chip state-@UiText.StateKey(state)"><i class="bi @UiText.StateIcon(state)" aria-hidden="true"></i>@record.Status.ToLowerInvariant()</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

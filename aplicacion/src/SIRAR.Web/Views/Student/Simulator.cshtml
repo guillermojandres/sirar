@@ -1,0 +1,86 @@
+@model SimulatorViewModel
+@{
+    ViewData["Title"] = "Simulador de matrícula";
+}
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Simulador de matrícula", "Arme su carga del próximo ciclo. Cada módulo se valida en la API contra sus prerrequisitos (R1) y cada paso se apila para poder deshacerlo (pila B5).", "bi-stack")' />
+
+<div class="row g-3" data-simulator>
+    <div class="col-12">
+        <div data-sim-feedback hidden></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="cs-card h-100">
+            <div class="cs-card-header">
+                <div>
+                    <h2 class="cs-card-title">Módulos habilitados</h2>
+                    <p class="cs-card-subtitle">Disponibles o pendientes de recursar, con todos sus prerrequisitos aprobados.</p>
+                </div>
+                <span class="cs-chip state-available">@Model.Available.Length</span>
+            </div>
+            @if (Model.Available.Length == 0)
+            {
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin módulos habilitados", "No hay módulos que cumplan los prerrequisitos en este momento.", "bi-lock")' />
+            }
+            else
+            {
+                @foreach (var module in Model.Available)
+                {
+                    <div class="sim-option">
+                        <div class="min-w-0">
+                            <div class="module-code">@module.Code · Ciclo @module.SuggestedCycle · @module.Credits UV</div>
+                            <div class="fw-semibold">@module.Name</div>
+                            <partial name="Components/_StateChip" model="module.State" />
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-sim-add="@module.Code" aria-label="Agregar @module.Name">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>Agregar
+                        </button>
+                    </div>
+                }
+            }
+
+            <hr class="my-4" />
+            <form class="row g-2 align-items-end" data-sim-try>
+                <div class="col-sm-8">
+                    <label class="form-label" for="tryModule">Probar cualquier módulo del plan</label>
+                    <select id="tryModule" class="form-select">
+                        <option value="">Seleccione un módulo…</option>
+                        @foreach (var module in Model.AllModules.Where(m => m.State != ModuleState.Approved))
+                        {
+                            <option value="@module.Code">@module.Code · @module.Name</option>
+                        }
+                    </select>
+                    <div class="form-text">Si no cumple prerrequisitos, la API lo rechaza indicando cuáles faltan.</div>
+                </div>
+                <div class="col-sm-4">
+                    <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-shield-check" aria-hidden="true"></i>Validar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="cs-card h-100">
+            <div class="cs-card-header">
+                <div>
+                    <h2 class="cs-card-title">Mi simulación</h2>
+                    <p class="cs-card-subtitle">El último paso queda arriba de la pila.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-4 mb-3">
+                <div><div class="cs-stat-label">Módulos</div><div class="cs-stat-value" data-sim-count>0</div></div>
+                <div><div class="cs-stat-label">Unidades valorativas</div><div class="cs-stat-value" data-sim-credits>0</div></div>
+            </div>
+            <div class="sim-stack mb-3" data-sim-stack></div>
+            <div data-sim-empty>
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Pila vacía", "Agregue módulos para simular su matrícula.", "bi-stack")' />
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-primary flex-grow-1" data-sim-undo disabled><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Deshacer</button>
+                <button type="button" class="btn btn-ghost" data-sim-clear disabled><i class="bi bi-trash3" aria-hidden="true"></i>Limpiar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/simulator.js" asp-append-version="true"></script>
+}

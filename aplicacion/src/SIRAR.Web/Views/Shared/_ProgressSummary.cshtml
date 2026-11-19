@@ -1,0 +1,18 @@
+@model StudentProgress
+@{
+    var behind = Model.ExpectedProgress < 70;
+}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <partial name="Components/_StatCard" model='new StatCardModel("Avance de carrera", $"{Model.CareerProgress:0.#}%", "bi-mortarboard", "primary", $"{Model.ApprovedModules} de {Model.TotalModules} módulos · {Model.ApprovedCredits} UV")' />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="Components/_StatCard" model='new StatCardModel("Avance esperado (R5)", $"{Model.ExpectedProgress:0.#}%", "bi-speedometer", behind ? "warning" : "primary", $"{Model.ExpectedModules} módulos esperados al ciclo {Model.CurrentCycle}")' />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="Components/_StatCard" model='new StatCardModel("Promedio", UiText.Grade(Model.Average), "bi-graph-up", "info", $"Cohorte {Model.Cohort}")' />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="Components/_StatCard" model='new StatCardModel("Ruta crítica (B2)", $"{Model.CriticalPath.Length} ciclos", "bi-signpost-2", Model.FailedModules > 0 ? "error" : "neutral", Model.FailedModules > 0 ? $"{Model.FailedModules} módulo(s) por recursar" : "Cadena pendiente más larga")' />
+    </div>
+</div>

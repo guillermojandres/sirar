@@ -1,0 +1,45 @@
+@model StudentDetailViewModel
+@{
+    var progress = Model.Map.Progress;
+    ViewData["Title"] = progress.FullName;
+}
+<div class="cs-page-header">
+    <div>
+        <a class="small text-decoration-none" asp-action="Students"><i class="bi bi-arrow-left" aria-hidden="true"></i> Estudiantes</a>
+        <h1 class="cs-page-title mt-1">@progress.FullName</h1>
+        <p class="cs-page-subtitle">Carnet <span class="font-mono">@progress.Carnet</span> · Cohorte @progress.Cohort · Ciclo @progress.CurrentCycle del plan</p>
+    </div>
+</div>
+
+<partial name="_ProgressSummary" model="progress" />
+
+@if (Model.Alerts.Length > 0)
+{
+    <div class="cs-card mb-3">
+        <div class="cs-card-header"><h2 class="cs-card-title">Alertas</h2></div>
+        <div class="cs-table-wrap">
+            <table class="table cs-table">
+                <thead><tr><th>#</th><th>Reglas</th><th>Riesgo</th><th>Detalle</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var alert in Model.Alerts)
+                    {
+                        <tr>
+                            <td class="tabular">@alert.Id</td>
+                            <td><partial name="Components/_RuleChips" model="alert.AlertType" /></td>
+                            <td><partial name="Components/_RiskBadge" model="alert.RiskLevel" /></td>
+                            <td class="small text-muted">@alert.Detail</td>
+                            <td class="small">@(alert.Status == AlertStatus.Pending ? "Pendiente" : $"Atendida {UiText.Date(alert.AttendedAt)}")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<partial name="_Curriculum" model="new CurriculumViewModel(Model.Map, true)" />
+
+@section Scripts {
+    <script src="~/lib/cytoscape/cytoscape.min.js"></script>
+    <script src="~/js/pages/curriculum-graph.js" asp-append-version="true"></script>
+}

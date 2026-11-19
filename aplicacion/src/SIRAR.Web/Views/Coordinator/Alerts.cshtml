@@ -1,0 +1,114 @@
+@model AlertQueueViewModel
+@{
+    ViewData["Title"] = "Cola de alertas";
+    var canAttend = User.IsInRole(Roles.Coordinator) || User.IsInRole(Roles.Administrator);
+}
+<div class="cs-page-header">
+    <div>
+        <div class="cs-eyebrow"><i class="bi bi-bell me-1" aria-hidden="true"></i>Atención de alertas</div>
+        <h1 class="cs-page-title">Cola de alertas</h1>
+        <p class="cs-page-subtitle">Las alertas entran a una cola FIFO (B4) priorizadas por nivel de riesgo y se atienden desde el frente.</p>
+    </div>
+    <form asp-action="GenerateAlerts" method="post">
+        <input type="hidden" name="returnTo" value="alerts" />
+        <button type="submit" class="btn btn-primary"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Generar alertas</button>
+    </form>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="cs-card queue-front">
+            <div class="cs-eyebrow">Frente de la cola</div>
+            @if (Model.Front is null)
+            {
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Cola vacía", "No hay alertas pendientes.", "bi-inbox")' />
+            }
+            else
+            {
+                var front = Model.Front;
+                <h2 class="h4 mb-0">@front.StudentName</h2>
+                <div class="small text-muted font-mono mb-3">Alerta #@front.Id · @front.Carnet · Cohorte @front.Cohort</div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <partial name="Components/_RiskBadge" model="front.RiskLevel" />
+                    <partial name="Components/_RuleChips" model="front.AlertType" />
+                </div>
+                @if (front.Detail is not null)
+                {
+                    <ul class="small ps-3 mb-3">
+                        @foreach (var line in front.Detail.Split(" | "))
+                        {
+                            <li>@line</li>
+                        }
+                    </ul>
+                }
+                <a class="small d-inline-block mb-3" asp-action="StudentDetail" asp-route-carnet="@front.Carnet">Ver expediente del estudiante <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                @if (canAttend)
+                {
+                    <form asp-action="AttendAlert" asp-route-id="@front.Id" method="post">
+                        <label class="form-label" for="notes">Observación de seguimiento</label>
+                        <textarea id="notes" name="notes" class="form-control mb-3" rows="3" maxlength="500" placeholder="Ej.: Se citó al estudiante a tutoría el lunes."></textarea>
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle" aria-hidden="true"></i>Marcar como atendida</button>
+                    </form>
+                }
+            }
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="cs-card mb-3">
+            <div class="cs-card-header">
+                <h2 class="cs-card-title">En espera <span class="text-muted fw-normal">(@Model.Queue.Length)</span></h2>
+            </div>
+            @if (Model.Queue.Length <= 1)
+            {
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Nada en espera", "Solo queda la alerta del frente o la cola está vacía.", "bi-hourglass")' />
+            }
+            else
+            {
+                <div class="cs-table-wrap" style="max-height:420px">
+                    <table class="table cs-table table-hover">
+                        <thead><tr><th>Posición</th><th>Estudiante</th><th>Reglas</th><th>Riesgo</th></tr></thead>
+                        <tbody>
+                            @for (var i = 1; i < Model.Queue.Length; i++)
+                            {
+                                var alert = Model.Queue[i];
+                                <tr>
+                                    <td class="queue-position">@(i + 1)</td>
+                                    <td><a class="text-decoration-none fw-semibold" asp-action="StudentDetail" asp-route-carnet="@alert.Carnet">@alert.StudentName</a><div class="small text-muted font-mono">@alert.Carnet</div></td>
+                                    <td><partial name="Components/_RuleChips" model="alert.AlertType" /></td>
+                                    <td><partial name="Components/_RiskBadge" model="alert.RiskLevel" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        <div class="cs-card">
+            <div class="cs-card-header">
+                <h2 class="cs-card-title">Atendidas recientemente</h2>
+            </div>
+            @if (Model.Attended.Length == 0)
+            {
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin historial", "Aún no se han atendido alertas.", "bi-journal-check")' />
+            }
+            else
+            {
+                <div class="cs-table-wrap">
+                    <table class="table cs-table">
+                        <thead><tr><th>Estudiante</th><th>Atendida</th><th>Observación</th></tr></thead>
+                        <tbody>
+                            @foreach (var alert in Model.Attended)
+                            {
+                                <tr>
+                                    <td>@alert.StudentName<div class="small text-muted font-mono">@alert.Carnet</div></td>
+                                    <td class="small text-nowrap">@UiText.Date(alert.AttendedAt)</td>
+                                    <td class="small text-muted">@(alert.Notes ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
