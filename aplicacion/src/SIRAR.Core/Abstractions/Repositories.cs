@@ -9,6 +9,7 @@ public interface ICurriculumRepository
     Task<Module?> GetModuleByCodeAsync(string code, CancellationToken cancellationToken = default);
     Task<CurriculumEdge[]> GetEdgesAsync(CancellationToken cancellationToken = default);
     Task<int> GetActivePlanIdAsync(CancellationToken cancellationToken = default);
+    Task<string[]> GetCareerCodesAsync(CancellationToken cancellationToken = default);
     Task AddModuleAsync(Module module, CancellationToken cancellationToken = default);
     Task UpdateModuleAsync(Module module, CancellationToken cancellationToken = default);
     Task<bool> DeleteModuleAsync(string code, CancellationToken cancellationToken = default);
@@ -73,6 +74,18 @@ public interface IEtlService
     Task<EtlResult> RunAsync(CancellationToken cancellationToken = default);
 }
 
+public interface IHistoricalGradeLoader
+{
+    Task<HistoricalLoadResult> LoadAsync(HistoricalGradeRow[] rows, CancellationToken cancellationToken = default);
+}
+
+public interface IIngestionRepository
+{
+    Task<int> AddAsync(IngestionLog log, CancellationToken cancellationToken = default);
+    Task<IngestionLog?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<IngestionLog[]> GetRecentAsync(int take, CancellationToken cancellationToken = default);
+}
+
 public interface IAuditRepository
 {
     Task AddAsync(AccessAudit audit, CancellationToken cancellationToken = default);
@@ -83,4 +96,13 @@ public sealed record HealthStatus(bool Postgres, bool MongoDb, string? Detail);
 public interface IHealthProbe
 {
     Task<HealthStatus> CheckAsync(CancellationToken cancellationToken = default);
+}
+
+public interface IPdfReportRenderer
+{
+    byte[] Render(IndicatorsReport report);
+    byte[] Render(StudentRecordReport report);
+    byte[] Render(AlertsReport report);
+    byte[] Render(IngestionReport report);
+    byte[] Render(BenchmarkReport report);
 }

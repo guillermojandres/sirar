@@ -11,4 +11,8 @@
             <p class="cs-page-subtitle">@Model.Subtitle</p>
         }
     </div>
+    @if (Model.PdfUrl is not null)
+    {
+        <partial name="Components/_PdfButton" model="Model.PdfUrl" />
+    }
 </div>

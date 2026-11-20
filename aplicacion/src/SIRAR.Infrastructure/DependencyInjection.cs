@@ -7,6 +7,7 @@ using SIRAR.Core.Services;
 using SIRAR.Infrastructure.Etl;
 using SIRAR.Infrastructure.NoSql;
 using SIRAR.Infrastructure.Persistence;
+using SIRAR.Infrastructure.Reports;
 using SIRAR.Infrastructure.Repositories;
 using SIRAR.Infrastructure.Security;
 using SIRAR.Infrastructure.Seeding;
@@ -44,6 +45,9 @@ public static class DependencyInjection
         services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
         services.AddScoped<IActivityRepository, ActivityRepository>();
         services.AddScoped<IEtlService, EtlService>();
+        services.AddScoped<IHistoricalGradeLoader, HistoricalGradeLoader>();
+        services.AddScoped<IIngestionRepository, IngestionRepository>();
+        services.AddSingleton<IPdfReportRenderer, QuestPdfReportRenderer>();
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IHealthProbe, HealthProbe>();
         services.AddSingleton<IPasswordVerifier, PasswordVerifier>();
@@ -63,6 +67,8 @@ public static class DependencyInjection
         services.AddScoped<AlertEngineService>();
         services.AddScoped<StudentDirectoryService>();
         services.AddScoped<AuthService>();
+        services.AddScoped<IngestionService>();
+        services.AddScoped<ReportService>();
 
         return services;
     }

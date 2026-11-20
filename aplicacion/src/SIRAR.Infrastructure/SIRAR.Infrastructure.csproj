@@ -8,10 +8,12 @@
     <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.*" />
     <PackageReference Include="MongoDB.Driver" Version="3.14.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Sql/07_app_extensions.sql" />
+    <EmbeddedResource Include="Reports/Fonts/*.ttf" />
   </ItemGroup>
 
   <PropertyGroup>
