@@ -7,7 +7,7 @@ Servicio `aplicacion/` del monorepo SIRAR: ASP.NET Core MVC + Web API (.NET 10 L
 | Proyecto | Capa | Contenido |
 |---|---|---|
 | `SIRAR.Core` | Lógica de negocio | Biblioteca de estructuras propias B1–B7 (`Structures/`), entidades, reglas R1–R7 (`Services/`), interfaces de repositorio (`Abstractions/`). No depende de EF, HTTP ni MongoDB. |
-| `SIRAR.Infrastructure` | Acceso a datos | `SirarDbContext` (database-first sobre las tablas de `postgres/`), repositorios EF, agregaciones MongoDB, ETL en C#, script `Sql/07_app_extensions.sql`. |
+| `SIRAR.Infrastructure` | Acceso a datos | `SirarDbContext` (database-first sobre las tablas de `postgres/`), repositorios EF, agregaciones MongoDB, ETL OLTP → dw, cargador de notas históricas, reportes PDF con QuestPDF, script `Sql/07_app_extensions.sql`. |
 | `SIRAR.Web` | Presentación | Controladores MVC por rol, API REST (`Controllers/Api`), vistas Razor + Bootstrap 5.3, seguridad cookie + JWT, Swagger. |
 | `SIRAR.Tests` | Calidad | Pruebas de estructuras y de las reglas R1 y R3. |
 
@@ -90,6 +90,22 @@ curl -X POST http://localhost:8080/api/auth/token \
 
 Errores en formato `ProblemDetails` (400, 401, 403, 404, 409, 422, 500).
 
+## Ingesta de datos
+
+**Coordinación → Ingesta de datos** o `POST /api/ingesta` (multipart, campo `archivo`). El CSV de notas históricas se valida en `IngestionService` (Core): encabezado, formato, rangos, carrera y módulo existentes, ciclo no anterior a la cohorte, duplicados, sin traslape con estudiantes del OLTP y estado según la nota mínima R2. Las filas válidas se cargan al esquema `dw` con COPY binario y UPSERT (`HistoricalGradeLoader`), los carnets se seudonimizan con SHA-256 y cada carga queda en `ingesta_historica` con el detalle de rechazos. Plantilla: `/coordinacion/ingesta/plantilla`. Límites: 5 MB y 20,000 registros.
+
+## Reportes PDF
+
+| Reporte | Ruta | Acceso |
+|---|---|---|
+| Indicadores del Data Warehouse | `/reportes/indicadores` | Coordinación, administración |
+| Alertas de rezago | `/reportes/alertas` | Coordinación, administración |
+| Expediente académico | `/reportes/expediente/{carnet}` | Staff o el propio estudiante |
+| Comprobante de ingesta | `/reportes/ingestas/{id}` | Coordinación, administración |
+| Benchmark B7 | `/reportes/benchmark` | Coordinación, administración |
+
+`ReportService` (Core) arma los datos y `QuestPdfReportRenderer` (Infrastructure) los dibuja con el tema SIRAR y la fuente Saira incrustada.
+
 ## Variables de entorno
 
 Ver `.env.example`. Ninguna credencial vive en el repositorio; en la nube se cargan como variables/secretos del proveedor.
@@ -99,6 +115,6 @@ Ver `.env.example`. Ninguna credencial vive en el repositorio; en la nube se car
 1. **Neon**: crear la base `sirar_db` y ejecutar en orden los scripts `postgres/01` a `06` (`07` lo aplica la app al iniciar).
 2. **Atlas M0**: crear el clúster y cargar `mongo/seed_nosql_events.js` con `mongosh "<uri>" mongo/seed_nosql_events.js`.
 3. **Render**: New → Blueprint con `render.yaml` (o Web Service → Docker, root `aplicacion`). Definir `ConnectionStrings__Postgres` (con `SSL Mode=Require`), `MongoDb__ConnectionString` y `Jwt__Key`. Health check: `/health`.
-4. Entrar como `coordinador`, pulsar **Ejecutar ETL** y **Generar alertas**.
+4. Entrar como `coordinador`: **Ingesta de datos** con `postgres/notas_historicas.csv`, luego **Sincronizar DW** y **Generar alertas**.
 
 Plan gratuito de Render: el servicio se suspende tras 15 min sin tráfico y tarda ~1 min en despertar; abrir la URL unos minutos antes de la defensa.

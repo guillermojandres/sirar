@@ -33,7 +33,7 @@ Primera ejecución (2–4 min):
 
 Cuentas demo (contraseña = `DEMO_PASSWORD`): `admin`, `coordinador` (también `coord1`, `coord2`), estudiantes con su carnet (p. ej. `240002`) o `est_2401` / `est_2501`.
 
-Después de levantar: entrar como `coordinador` → **Ejecutar ETL** → **Generar alertas**.
+Después de levantar: entrar como `coordinador` → **Sincronizar DW** → **Generar alertas**. Las notas históricas adicionales se cargan desde **Ingesta de datos** subiendo un CSV.
 
 ## Comandos útiles
 
@@ -71,7 +71,7 @@ Arquitectura: app en Render (contenedor Docker) + PostgreSQL en Neon + MongoDB A
    - `ConnectionStrings__Postgres` = `Host=HOST;Database=sirar_db;Username=USER;Password=PASS;SSL Mode=Require`
    - `MongoDb__ConnectionString` = cadena `mongodb+srv://…` de Atlas
    - `Jwt__Key` (Render la genera) y `Seed__DemoPassword`
-4. Abrir la URL pública → `coordinador` → **Ejecutar ETL** → **Generar alertas**.
+4. Abrir la URL pública → `coordinador` → **Ingesta de datos**: subir `postgres/notas_historicas.csv` → **Sincronizar DW** → **Generar alertas**.
 
 El plan gratuito de Render suspende el servicio tras 15 min sin tráfico (el primer acceso tarda ~1 min) y Neon suspende el cómputo inactivo; abrir la URL unos minutos antes de una demostración.
 
