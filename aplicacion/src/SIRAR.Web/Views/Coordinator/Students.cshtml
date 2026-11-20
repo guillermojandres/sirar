@@ -2,13 +2,13 @@
 @{
     ViewData["Title"] = "Estudiantes";
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Estudiantes", $"Búsqueda por carnet sobre el árbol binario de búsqueda (B3): {Model.Stats.Count} nodos, altura {Model.Stats.Height}.", "bi-people")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Estudiantes", $"Índice por carnet en árbol binario de búsqueda · B3 · {Model.Stats.Count} nodos · altura {Model.Stats.Height}", "bi-people")' />
 
 <div class="cs-card mb-3">
     <form method="get" class="row g-2 align-items-end">
         <div class="col-md-8 col-lg-6">
             <label class="form-label" for="carnet">Carnet</label>
-            <input id="carnet" name="carnet" class="form-control" value="@Model.Query" placeholder="Ej.: 230001" autocomplete="off" />
+            <input id="carnet" name="carnet" class="form-control" value="@Model.Query" autocomplete="off" />
         </div>
         <div class="col-md-4 col-lg-3">
             <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i>Buscar</button>
@@ -24,7 +24,7 @@
 <div class="cs-card">
     <div class="cs-card-header">
         <div>
-            <h2 class="cs-card-title">Listado (recorrido in-orden)</h2>
+            <h2 class="cs-card-title">Listado · recorrido in-orden</h2>
             <p class="cs-card-subtitle">El recorrido in-orden del BST devuelve los carnets ordenados.</p>
         </div>
     </div>

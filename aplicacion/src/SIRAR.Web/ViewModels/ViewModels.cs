@@ -5,7 +5,7 @@ using SIRAR.Core.Services;
 
 namespace SIRAR.Web.ViewModels;
 
-public sealed record PageHeaderModel(string Title, string? Subtitle = null, string? Icon = null);
+public sealed record PageHeaderModel(string Title, string? Subtitle = null, string? Icon = null, string? PdfUrl = null);
 
 public sealed record StatCardModel(string Label, string Value, string Icon, string Tone = "primary", string? Hint = null);
 
@@ -64,3 +64,10 @@ public sealed record ModulesViewModel(Module[] Modules, CurriculumEdge[] Edges);
 public sealed record PrerequisitesViewModel(Module[] Modules, CurriculumEdge[] Edges, bool HasCycle);
 
 public sealed record ParametersViewModel(SystemParameter[] Parameters, bool CanEdit);
+
+public sealed record IngestionIndexViewModel(IngestionTemplate Template, IngestionSummary[] History);
+
+public sealed record NavItem(string Label, string Icon, string Controller, string Action, string? AlternateAction = null)
+{
+    public string[] Actions => AlternateAction is null ? [Action] : [Action, AlternateAction];
+}

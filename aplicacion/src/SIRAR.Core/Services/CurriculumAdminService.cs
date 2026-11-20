@@ -71,7 +71,7 @@ public sealed class CurriculumAdminService(ICurriculumRepository curriculumRepos
         if (cycle is not null)
         {
             throw new BusinessRuleException(
-                $"R3: se formaría un ciclo de prerrequisitos ({string.Join(" → ", cycle)}).", "R3");
+                $"R3: se formaría un ciclo de prerrequisitos: {string.Join(" → ", cycle)}.", "R3");
         }
 
         await curriculumRepository.AddPrerequisiteAsync(module.Id, prerequisite.Id, cancellationToken);
@@ -104,12 +104,12 @@ public sealed class CurriculumAdminService(ICurriculumRepository curriculumRepos
     {
         if (string.IsNullOrWhiteSpace(module.Code) || module.Code.Length > 15)
         {
-            throw new BusinessRuleException("El código es obligatorio (máximo 15 caracteres).");
+            throw new BusinessRuleException("El código es obligatorio, máximo 15 caracteres.");
         }
 
         if (string.IsNullOrWhiteSpace(module.Name) || module.Name.Length > 150)
         {
-            throw new BusinessRuleException("El nombre es obligatorio (máximo 150 caracteres).");
+            throw new BusinessRuleException("El nombre es obligatorio, máximo 150 caracteres.");
         }
 
         if (module.Credits is < 1 or > 10)

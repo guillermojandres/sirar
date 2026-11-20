@@ -3,7 +3,7 @@
     ViewData["Title"] = "Historial académico";
     var groups = Model.Records.GroupBy(r => r.CycleCode);
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Historial académico", "Recorrido de la lista enlazada (B6) ordenada por ciclo académico.", "bi-clock-history")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Historial académico", "Lista enlazada ordenada por ciclo académico · B6", "bi-clock-history", $"/reportes/expediente/{Model.Progress.Carnet}")' />
 
 @if (Model.Records.Length == 0)
 {

@@ -22,9 +22,9 @@
             <div><span class="cs-stat-value">@Model.Modules.Select(m => m.SuggestedCycle).Distinct().Count()</span><span class="cs-stat-hint">ciclos</span></div>
         </div>
         <div class="graph-toolbar-actions">
-            <label class="visually-hidden" for="graphSearch">Buscar módulo</label>
+            <label class="visually-hidden" for="graphSearch">Módulo</label>
             <select id="graphSearch" class="form-select" data-graph-search>
-                <option value="">Buscar módulo…</option>
+                <option value="">Módulo</option>
                 @foreach (var module in Model.Modules)
                 {
                     <option value="@module.Code">@module.Code · @module.Name</option>
@@ -45,7 +45,7 @@
     </div>
 
     <div class="graph-legend">
-        <span><i class="graph-legend-node is-trunk" aria-hidden="true"></i>Módulo troncal (bloquea 3 o más)</span>
+        <span><i class="graph-legend-node is-trunk" aria-hidden="true"></i>Módulo troncal</span>
         <span><i class="graph-legend-node" aria-hidden="true"></i>Módulo</span>
         <span><i class="graph-legend-node is-focus" aria-hidden="true"></i>Seleccionado</span>
         <span><i class="bi bi-arrow-right" aria-hidden="true"></i>Prerrequisito → módulo</span>
@@ -65,7 +65,7 @@
                 <div class="mb-3">
                     <label class="form-label" for="module">Módulo</label>
                     <select id="module" name="module" class="form-select" required>
-                        <option value="">Seleccione…</option>
+                        <option value="">—</option>
                         @foreach (var module in Model.Modules)
                         {
                             <option value="@module.Code">@module.Code · @module.Name (ciclo @module.SuggestedCycle)</option>
@@ -75,13 +75,12 @@
                 <div class="mb-4">
                     <label class="form-label" for="prerequisite">Requiere aprobar</label>
                     <select id="prerequisite" name="prerequisite" class="form-select" required>
-                        <option value="">Seleccione…</option>
+                        <option value="">—</option>
                         @foreach (var module in Model.Modules)
                         {
                             <option value="@module.Code">@module.Code · @module.Name (ciclo @module.SuggestedCycle)</option>
                         }
                     </select>
-                    <div class="form-text">Pruebe R3: registre como prerrequisito de un módulo inicial a uno que dependa de él.</div>
                 </div>
                 <button type="submit" class="btn btn-primary w-100"><i class="bi bi-link-45deg" aria-hidden="true"></i>Registrar y validar</button>
             </form>
@@ -89,7 +88,7 @@
     </div>
     <div class="col-xl-7">
         <div class="cs-card h-100">
-            <div class="cs-card-header"><h2 class="cs-card-title">Relaciones registradas <span class="text-muted fw-normal">(@Model.Edges.Length)</span></h2></div>
+            <div class="cs-card-header"><h2 class="cs-card-title">Relaciones registradas</h2><span class="cs-chip rule-chip tabular">@Model.Edges.Length</span></div>
             <div class="cs-table-wrap" style="max-height:420px">
                 <table class="table cs-table table-hover">
                     <thead><tr><th>Prerrequisito</th><th></th><th>Módulo</th><th class="text-end">Acción</th></tr></thead>

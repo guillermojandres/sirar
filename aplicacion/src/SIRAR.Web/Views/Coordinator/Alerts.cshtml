@@ -7,9 +7,10 @@
     <div>
         <div class="cs-eyebrow"><i class="bi bi-bell me-1" aria-hidden="true"></i>Atención de alertas</div>
         <h1 class="cs-page-title">Cola de alertas</h1>
-        <p class="cs-page-subtitle">Las alertas entran a una cola FIFO (B4) priorizadas por nivel de riesgo y se atienden desde el frente.</p>
+        <p class="cs-page-subtitle">Cola FIFO priorizada por nivel de riesgo · B4</p>
     </div>
-    <form asp-action="GenerateAlerts" method="post">
+    <form asp-action="GenerateAlerts" method="post" class="d-flex flex-wrap gap-2">
+        <partial name="Components/_PdfButton" model='"/reportes/alertas"' />
         <input type="hidden" name="returnTo" value="alerts" />
         <button type="submit" class="btn btn-primary"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Generar alertas</button>
     </form>
@@ -46,7 +47,7 @@
                 {
                     <form asp-action="AttendAlert" asp-route-id="@front.Id" method="post">
                         <label class="form-label" for="notes">Observación de seguimiento</label>
-                        <textarea id="notes" name="notes" class="form-control mb-3" rows="3" maxlength="500" placeholder="Ej.: Se citó al estudiante a tutoría el lunes."></textarea>
+                        <textarea id="notes" name="notes" class="form-control mb-3" rows="3" maxlength="500"></textarea>
                         <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle" aria-hidden="true"></i>Marcar como atendida</button>
                     </form>
                 }
@@ -56,7 +57,8 @@
     <div class="col-lg-7">
         <div class="cs-card mb-3">
             <div class="cs-card-header">
-                <h2 class="cs-card-title">En espera <span class="text-muted fw-normal">(@Model.Queue.Length)</span></h2>
+                <h2 class="cs-card-title">En espera</h2>
+                <span class="cs-chip rule-chip tabular">@Model.Queue.Length</span>
             </div>
             @if (Model.Queue.Length <= 1)
             {

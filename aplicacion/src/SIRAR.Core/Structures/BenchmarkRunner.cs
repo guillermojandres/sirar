@@ -53,11 +53,11 @@ public static class BenchmarkRunner
                 targets[i] = carnets[random.Next(size)];
             }
 
-            rows.Add(MeasureRun($"Búsqueda secuencial (x{SearchLookups})", "O(n)", size, () =>
+            rows.Add(MeasureRun($"Búsqueda secuencial ×{SearchLookups}", "O(n)", size, () =>
             {
                 foreach (var target in targets) Searching.LinearSearch(carnets, target, byCarnet);
             }));
-            rows.Add(MeasureRun($"Búsqueda binaria (x{SearchLookups})", "O(log n)", size, () =>
+            rows.Add(MeasureRun($"Búsqueda binaria ×{SearchLookups}", "O(log n)", size, () =>
             {
                 foreach (var target in targets) Searching.BinarySearch(carnets, target, byCarnet);
             }));

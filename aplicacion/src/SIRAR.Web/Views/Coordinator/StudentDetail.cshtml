@@ -9,6 +9,7 @@
         <h1 class="cs-page-title mt-1">@progress.FullName</h1>
         <p class="cs-page-subtitle">Carnet <span class="font-mono">@progress.Carnet</span> · Cohorte @progress.Cohort · Ciclo @progress.CurrentCycle del plan</p>
     </div>
+    <partial name="Components/_PdfButton" model='$"/reportes/expediente/{progress.Carnet}"' />
 </div>
 
 <partial name="_ProgressSummary" model="progress" />

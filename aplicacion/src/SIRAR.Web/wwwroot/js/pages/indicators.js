@@ -22,7 +22,7 @@
 
     // report 1: approval rate per module
     api.get('/api/reportes/tasa-aprobacion').then((rows) => {
-        if (!rows.length) throw new Error('Ejecute el ETL para poblar el Data Warehouse.');
+        if (!rows.length) throw new Error('Sin hechos en el Data Warehouse.');
         const sorted = [...rows].sort((a, b) => a.approvalRate - b.approvalRate);
         const canvas = root.querySelector('#approvalChart');
         canvas.parentElement.style.height = `${Math.max(320, sorted.length * 22)}px`;
@@ -63,7 +63,7 @@
 
     // report 2: cohort average over time
     api.get('/api/reportes/promedio-cohorte').then((rows) => {
-        if (!rows.length) throw new Error('Ejecute el ETL para poblar el Data Warehouse.');
+        if (!rows.length) throw new Error('Sin hechos en el Data Warehouse.');
         const cycles = [...new Set(rows.map((r) => r.cycleCode))].sort();
         const cohorts = [...new Set(rows.map((r) => r.cohort))].sort();
         charts.create(root.querySelector('#cohortChart'), () => {
@@ -99,7 +99,7 @@
     api.get('/api/reportes/cuellos-botella').then((rows) => {
         const body = root.querySelector('#bottleneckBody');
         if (!rows.length) {
-            body.innerHTML = '<tr><td colspan="6"><div class="cs-empty"><i class="bi bi-funnel"></i><div class="cs-empty-title">Sin cuellos de botella</div>Ejecute el ETL o ajuste el umbral R4.</div></td></tr>';
+            body.innerHTML = '<tr><td colspan="6"><div class="cs-empty"><i class="bi bi-funnel"></i><div class="cs-empty-title">Sin cuellos de botella</div>Ningún módulo supera los umbrales.</div></td></tr>';
             return;
         }
 

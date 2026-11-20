@@ -2,44 +2,59 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var action = ViewContext.RouteData.Values["action"] as string;
-    string Active(string c, params string[] actions) =>
-        controller == c && (actions.Length == 0 || actions.Contains(action)) ? "active" : string.Empty;
-    string? Current(string c, params string[] actions) => Active(c, actions) == "active" ? "page" : null;
+    bool IsActive(string c, string[] actions) => controller == c && (actions.Length == 0 || actions.Contains(action));
+
+    var studentItems = new[]
+    {
+        new NavItem("Inicio", "bi-house", "Student", "Index"),
+        new NavItem("Malla curricular", "bi-diagram-3", "Student", "Curriculum"),
+        new NavItem("Simulador de matrícula", "bi-stack", "Student", "Simulator"),
+        new NavItem("Historial", "bi-clock-history", "Student", "History")
+    };
+    var coordinatorItems = new[]
+    {
+        new NavItem("Panel", "bi-speedometer2", "Coordinator", "Index"),
+        new NavItem("Cola de alertas", "bi-bell", "Coordinator", "Alerts"),
+        new NavItem("Indicadores DW", "bi-bar-chart-line", "Coordinator", "Indicators"),
+        new NavItem("Ingesta de datos", "bi-cloud-arrow-up", "Ingestion", "Index", "Detail"),
+        new NavItem("Estudiantes", "bi-people", "Coordinator", "Students", "StudentDetail"),
+        new NavItem("Benchmark B7", "bi-stopwatch", "Coordinator", "Benchmark")
+    };
+    var adminItems = new[]
+    {
+        new NavItem("Módulos", "bi-journal-bookmark", "Admin", "Modules"),
+        new NavItem("Prerrequisitos", "bi-share", "Admin", "Prerequisites"),
+        new NavItem("Parámetros de alerta", "bi-sliders", "Admin", "Parameters")
+    };
+    var sections = Model == Roles.Student
+        ? new[] { ("Mi carrera", studentItems) }
+        : Model == Roles.Administrator
+            ? new[] { ("Coordinación", coordinatorItems), ("Administración", adminItems) }
+            : new[] { ("Coordinación", coordinatorItems) };
 }
-<a class="app-brand" asp-controller="Home" asp-action="Index">
+<a class="app-brand" asp-controller="Home" asp-action="Index" title="SIRAR">
     <span class="app-brand-mark" aria-hidden="true"><i class="bi bi-signpost-split-fill"></i></span>
-    <span>
+    <span class="app-brand-text">
         <span class="app-brand-name d-block">SIRAR</span>
         <span class="app-brand-sub">ITCA-FEPADE</span>
     </span>
 </a>
 <nav class="app-nav">
-    @if (Model == Roles.Student)
+    @foreach (var (title, items) in sections)
     {
-        <div class="app-nav-section">Mi carrera</div>
-        <a class="app-nav-link @Active("Student", "Index")" aria-current="@Current("Student", "Index")" asp-controller="Student" asp-action="Index"><i class="bi bi-house" aria-hidden="true"></i>Inicio</a>
-        <a class="app-nav-link @Active("Student", "Curriculum")" aria-current="@Current("Student", "Curriculum")" asp-controller="Student" asp-action="Curriculum"><i class="bi bi-diagram-3" aria-hidden="true"></i>Malla curricular</a>
-        <a class="app-nav-link @Active("Student", "Simulator")" aria-current="@Current("Student", "Simulator")" asp-controller="Student" asp-action="Simulator"><i class="bi bi-stack" aria-hidden="true"></i>Simulador de matrícula</a>
-        <a class="app-nav-link @Active("Student", "History")" aria-current="@Current("Student", "History")" asp-controller="Student" asp-action="History"><i class="bi bi-clock-history" aria-hidden="true"></i>Historial</a>
-    }
-    else
-    {
-        <div class="app-nav-section">Coordinación</div>
-        <a class="app-nav-link @Active("Coordinator", "Index")" aria-current="@Current("Coordinator", "Index")" asp-controller="Coordinator" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i>Panel</a>
-        <a class="app-nav-link @Active("Coordinator", "Alerts")" aria-current="@Current("Coordinator", "Alerts")" asp-controller="Coordinator" asp-action="Alerts"><i class="bi bi-bell" aria-hidden="true"></i>Cola de alertas</a>
-        <a class="app-nav-link @Active("Coordinator", "Indicators")" aria-current="@Current("Coordinator", "Indicators")" asp-controller="Coordinator" asp-action="Indicators"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Indicadores DW</a>
-        <a class="app-nav-link @Active("Coordinator", "Students", "StudentDetail")" aria-current="@Current("Coordinator", "Students", "StudentDetail")" asp-controller="Coordinator" asp-action="Students"><i class="bi bi-people" aria-hidden="true"></i>Estudiantes</a>
-        <a class="app-nav-link @Active("Coordinator", "Benchmark")" aria-current="@Current("Coordinator", "Benchmark")" asp-controller="Coordinator" asp-action="Benchmark"><i class="bi bi-stopwatch" aria-hidden="true"></i>Benchmark B7</a>
-
-        @if (Model == Roles.Administrator)
+        <div class="app-nav-section"><span>@title</span></div>
+        @foreach (var item in items)
         {
-            <div class="app-nav-section">Administración</div>
-            <a class="app-nav-link @Active("Admin", "Modules")" aria-current="@Current("Admin", "Modules")" asp-controller="Admin" asp-action="Modules"><i class="bi bi-journal-bookmark" aria-hidden="true"></i>Módulos</a>
-            <a class="app-nav-link @Active("Admin", "Prerequisites")" aria-current="@Current("Admin", "Prerequisites")" asp-controller="Admin" asp-action="Prerequisites"><i class="bi bi-share" aria-hidden="true"></i>Prerrequisitos</a>
-            <a class="app-nav-link @Active("Admin", "Parameters")" aria-current="@Current("Admin", "Parameters")" asp-controller="Admin" asp-action="Parameters"><i class="bi bi-sliders" aria-hidden="true"></i>Parámetros de alerta</a>
+            var active = IsActive(item.Controller, item.Actions);
+            <a class="app-nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" title="@item.Label"
+               asp-controller="@item.Controller" asp-action="@item.Actions[0]">
+                <i class="bi @item.Icon" aria-hidden="true"></i><span class="app-nav-text">@item.Label</span>
+            </a>
         }
     }
 </nav>
 <div class="app-sidebar-footer">
-    <a href="/swagger" class="link-secondary text-decoration-none"><i class="bi bi-braces me-1" aria-hidden="true"></i>Documentación API</a>
+    <a href="/swagger" class="app-nav-link" title="Documentación API">
+        <i class="bi bi-braces" aria-hidden="true"></i><span class="app-nav-text">Documentación API</span>
+    </a>
 </div>

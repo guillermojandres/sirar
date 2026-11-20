@@ -5,11 +5,13 @@
     <div>
         <div class="cs-eyebrow"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Data Warehouse · esquema dw</div>
         <h1 class="cs-page-title">Indicadores analíticos</h1>
-        <p class="cs-page-subtitle">Reportes sobre el modelo estrella (fact_rendimiento) cargado por el ETL desde el OLTP y el CSV histórico.</p>
+        <p class="cs-page-subtitle">Modelo estrella fact_rendimiento alimentado por el OLTP y la ingesta de notas históricas</p>
     </div>
-    <form asp-action="RunEtl" method="post">
+    <form asp-action="RunEtl" method="post" class="d-flex flex-wrap gap-2">
+        <partial name="Components/_PdfButton" model='"/reportes/indicadores"' />
+        <a class="btn btn-outline-primary" asp-controller="Ingestion" asp-action="Index"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Ingesta CSV</a>
         <input type="hidden" name="returnTo" value="indicators" />
-        <button type="submit" class="btn btn-primary"><i class="bi bi-database-gear" aria-hidden="true"></i>Ejecutar ETL</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Sincronizar DW</button>
     </form>
 </div>
 
@@ -34,7 +36,7 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Evolución del promedio por cohorte</h2>
-                    <p class="cs-card-subtitle">Promedio de nota final por ciclo académico (sin retiros).</p>
+                    <p class="cs-card-subtitle">Promedio de nota final por ciclo académico, sin retiros</p>
                 </div>
             </div>
             <div id="cohortChartWrap"><div style="position:relative;height:300px"><canvas id="cohortChart" aria-label="Promedio por cohorte" role="img"></canvas></div></div>
@@ -46,8 +48,8 @@
         <div class="cs-card">
             <div class="cs-card-header">
                 <div>
-                    <h2 class="cs-card-title">Actividad por módulo (MongoDB)</h2>
-                    <p class="cs-card-subtitle">Agregación $group sobre los eventos del aula virtual (top 10).</p>
+                    <h2 class="cs-card-title">Actividad por módulo · MongoDB</h2>
+                    <p class="cs-card-subtitle">Agregación $group sobre los eventos del aula virtual · top 10</p>
                 </div>
             </div>
             <div id="activityWrap" class="cs-table-wrap">
@@ -63,7 +65,7 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Módulos cuello de botella</h2>
-                    <p class="cs-card-subtitle">Combinan reprobación alta con muchos dependientes en el grafo (índice = tasa de reprobación × dependientes).</p>
+                    <p class="cs-card-subtitle">Reprobación alta combinada con muchos dependientes en el grafo · índice = tasa de reprobación × dependientes</p>
                 </div>
             </div>
             <div id="bottleneckWrap" class="cs-table-wrap">

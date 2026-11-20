@@ -5,7 +5,7 @@
     var firstName = progress.FullName.Split(' ')[0];
     var pending = Model.Alerts.Where(a => a.Status == AlertStatus.Pending).ToArray();
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel($"Hola, {firstName}", $"Carnet {progress.Carnet} · Cohorte {progress.Cohort} · Ciclo {progress.CurrentCycle} del plan", "bi-house")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel($"Hola, {firstName}", $"Carnet {progress.Carnet} · Cohorte {progress.Cohort} · Ciclo {progress.CurrentCycle} del plan", "bi-house", $"/reportes/expediente/{progress.Carnet}")' />
 
 <partial name="_ProgressSummary" model="progress" />
 

@@ -23,8 +23,8 @@
             const options = charts.baseOptions();
             options.interaction = { mode: 'index', intersect: false };
             options.scales.y.type = 'logarithmic';
-            options.scales.y.title = { display: true, text: 'ms (escala logarítmica)', color: api.palette().muted };
-            options.scales.x.title = { display: true, text: 'Elementos (n)', color: api.palette().muted };
+            options.scales.y.title = { display: true, text: 'ms · escala logarítmica', color: api.palette().muted };
+            options.scales.x.title = { display: true, text: 'Elementos', color: api.palette().muted };
             options.plugins.tooltip.callbacks = { label: (item) => ` ${item.dataset.label}: ${item.raw} ms` };
             return {
                 type: 'line',
@@ -47,7 +47,7 @@
 
     const run = async () => {
         button.disabled = true;
-        status.textContent = 'Ejecutando benchmark (Burbuja con 20,000 elementos puede tardar unos segundos)…';
+        status.textContent = 'Ejecutando benchmark…';
         try {
             render(await api.get('/api/benchmark'));
             status.textContent = `Última ejecución: ${new Date().toLocaleTimeString('es-SV')}`;

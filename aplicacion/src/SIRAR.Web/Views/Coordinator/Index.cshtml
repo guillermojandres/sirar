@@ -11,7 +11,7 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <form asp-action="RunEtl" method="post">
-            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-database-gear" aria-hidden="true"></i>Ejecutar ETL</button>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Sincronizar DW</button>
         </form>
         <form asp-action="GenerateAlerts" method="post">
             <button type="submit" class="btn btn-primary"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Generar alertas</button>
@@ -40,13 +40,13 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Estudiantes en riesgo</h2>
-                    <p class="cs-card-subtitle">Ranking de riesgo ordenado con Quicksort (B7).</p>
+                    <p class="cs-card-subtitle">Ranking de riesgo ordenado con Quicksort · B7</p>
                 </div>
                 <a class="btn btn-ghost btn-sm" asp-action="Alerts">Ver cola <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
             @if (Model.Ranking.Length == 0)
             {
-                <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin estudiantes en riesgo", "Ejecute el motor de alertas para evaluar las reglas R4, R5 y R6.", "bi-shield-check")' />
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin estudiantes en riesgo", "Las reglas R4, R5 y R6 no registran casos.", "bi-shield-check")' />
             }
             else
             {
@@ -83,7 +83,7 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Siguiente en la cola</h2>
-                    <p class="cs-card-subtitle">Cola FIFO de alertas (B4): @Model.QueueCount pendiente(s).</p>
+                    <p class="cs-card-subtitle">Cola FIFO · B4 · @Model.QueueCount pendientes</p>
                 </div>
             </div>
             @if (Model.Front is null)

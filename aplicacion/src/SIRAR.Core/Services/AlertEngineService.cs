@@ -65,7 +65,7 @@ public sealed class AlertEngineService(
             var path = map.Progress.CriticalPath;
             if (path.Length > 0)
             {
-                risk.Details.Add($"Ruta crítica pendiente: {path.Length} ciclos ({string.Join(" → ", path.Modules)})");
+                risk.Details.Add($"Ruta crítica pendiente: {path.Length} ciclos · {string.Join(" → ", path.Modules)}");
             }
 
             alert.Detail = string.Join(" | ", risk.Details);
@@ -113,7 +113,7 @@ public sealed class AlertEngineService(
         if (progress.ExpectedModules > 0 && progress.ExpectedProgress < settings.ProgressPercentage)
         {
             rules.Add(AlertRules.Progress);
-            details.Add($"R5: avance {progress.ExpectedProgress}% de lo esperado al ciclo {progress.CurrentCycle} (mínimo {settings.ProgressPercentage}%)");
+            details.Add($"R5: avance {progress.ExpectedProgress}% de lo esperado al ciclo {progress.CurrentCycle} · mínimo {settings.ProgressPercentage}%");
         }
 
         // R6: low weekly activity
@@ -134,7 +134,7 @@ public sealed class AlertEngineService(
             if (activeWeeks == 0)
             {
                 rules.Add(AlertRules.Activity);
-                details.Add($"R6: {totalMinutes} min en las últimas {settings.ActivityWeeks} semanas (umbral {settings.ActivityThreshold} min/semana)");
+                details.Add($"R6: {totalMinutes} min en las últimas {settings.ActivityWeeks} semanas · umbral {settings.ActivityThreshold} min por semana");
             }
         }
 
