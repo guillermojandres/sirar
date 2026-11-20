@@ -10,10 +10,11 @@ Base de datos relacional OLTP (10 entidades en 3FN) y Data Warehouse analítico 
 | `01_schema_oltp.sql` | DDL de las 10 tablas OLTP con relación recursiva N:M |
 | `02_schema_dw.sql` | DDL del esquema `dw` (dim_estudiante, dim_tiempo, dim_modulo, dim_carrera, fact_rendimiento) |
 | `03_views_and_cubes.sql` | Vista materializada `dw.mv_resumen_rendimiento` para los 3 reportes del Coordinador |
-| `04_seed_oltp.sql` | Pensum real IDS: 44 módulos, 42 prerrequisitos, 200 estudiantes, ~1220 inscripciones |
-| `05_etl_load_dw.sql` | Pipeline ETL: dimensiones desde OLTP + hechos desde OLTP + carga CSV + refresh vista |
+| `04_seed_oltp.sql` | Pensum real IDS: 44 módulos, 42 prerrequisitos, 8 ciclos (2023-01 a 2026-02), 200 estudiantes y ~4,700 inscripciones simuladas ciclo por ciclo respetando prerrequisitos (determinístico) |
+| `05_etl_load_dw.sql` | Pipeline ETL: dimensiones desde OLTP + hechos calificados desde OLTP (excluye CURSANDO) + carga CSV + refresh vista |
 | `06_consultas_avanzadas_oltp.sql` | 6 consultas SQL avanzadas: ventana DENSE_RANK, vista vw_avance_estudiante, función fn_calcular_promedio_acumulado, subconsultas correlacionadas, CTE recursivo de impacto, análisis de riesgo R4+R5 |
-| `notas_historicas.csv` | 500 calificaciones históricas (ciclos 2023-01/2023-02) como segunda fuente ETL |
+| `notas_historicas.csv` | 500 calificaciones históricas de la cohorte 2022 (ciclos 2022-01 a 2023-02), anteriores al OLTP, como segunda fuente ETL |
+| `generar_notas_historicas.py` | Generador determinístico del CSV histórico (`python3 generar_notas_historicas.py`) |
 
 ## Arranque Rápido
 
