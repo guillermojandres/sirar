@@ -86,6 +86,8 @@ JOIN dw.dim_estudiante de ON de.carnet_hash = encode(sha256(e.carnet::bytea), 'h
 JOIN dw.dim_modulo     dm ON dm.codigo      = m.codigo
 JOIN dw.dim_tiempo     dt ON dt.ciclo_codigo = ca.codigo
 JOIN dw.dim_carrera    dc ON dc.codigo       = car.codigo
+-- grano: inscripción calificada (las que están en curso aún no tienen nota)
+WHERE cal.estado_evaluacion <> 'CURSANDO'
 ON CONFLICT (estudiante_key, modulo_key, tiempo_key) DO UPDATE SET
     nota_final  = EXCLUDED.nota_final,
     es_aprobado = EXCLUDED.es_aprobado,
