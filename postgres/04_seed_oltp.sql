@@ -6,10 +6,10 @@
 -- Fuente: Pensum oficial Ingeniería en Desarrollo de Software
 --         ITCA-FEPADE, Guía Estudiantil 2027
 --
--- Genera: 1 carrera, 1 plan, 6 ciclos académicos,
+-- Genera: 1 carrera, 1 plan, 8 ciclos académicos (2023-01 a 2026-02),
 --         44 módulos reales, 42 prerrequisitos reales (DAG),
---         200 estudiantes, ~1220 inscripciones + calificaciones,
---         5 usuarios
+--         200 estudiantes, inscripciones + calificaciones simuladas
+--         ciclo por ciclo respetando prerrequisitos, 5 usuarios
 -- ============================================================
 
 -- =====================
@@ -22,9 +22,11 @@ INSERT INTO PlanEstudio (carrera_id, anio_inicio, estado) VALUES
 (1, 2027, 'ACTIVO');
 
 -- =====================
--- 6 Ciclos Académicos
+-- 8 Ciclos Académicos (la cohorte 2023 inicia en 2023-01)
 -- =====================
 INSERT INTO CicloAcademico (codigo, fecha_inicio, fecha_fin) VALUES
+('2023-01', '2023-01-15', '2023-06-15'),
+('2023-02', '2023-07-15', '2023-12-15'),
 ('2024-01', '2024-01-15', '2024-06-15'),
 ('2024-02', '2024-07-15', '2024-12-15'),
 ('2025-01', '2025-01-15', '2025-06-15'),
@@ -190,116 +192,135 @@ BEGIN
 END $$;
 
 -- =====================
--- ~1220 Inscripciones + Calificaciones
+-- Inscripciones + Calificaciones: trayectoria simulada ciclo por ciclo
 --
--- Cohorte 2023: ciclo_sugerido 3-8 → ciclos 2024-01 a 2026-02 (7 inscripciones/est)
--- Cohorte 2024: ciclo_sugerido 1-6 → ciclos 2024-01 a 2026-02 (7 inscripciones/est)
--- Cohorte 2025: ciclo_sugerido 1-3 → ciclos 2025-01 a 2026-01 (4 inscripciones/est)
--- Total: 60×7 + 80×7 + 60×4 = 420 + 560 + 240 = 1220
+-- Cada estudiante avanza desde el primer ciclo de su cohorte hasta el ciclo vigente:
+--   * Solo inscribe módulos con TODOS sus prerrequisitos aprobados en ciclos anteriores (R1)
+--   * Prioriza recursar lo reprobado/retirado y luego el ciclo sugerido más bajo
+--   * No adelanta módulos de un ciclo sugerido mayor a su ciclo de carrera
+--   * El ciclo vigente (el más reciente) queda en estado CURSANDO, sin nota
 --
--- Módulos difíciles (tasa reprobación ~35%):
---   COIDS0104 (id=1)  - Desarrollo de Lógica de Programación
---   COIDS1104 (id=11) - Programación Orientada a Objetos
---   COIDS1204 (id=12) - Desarrollo de Funciones Avanzadas de BD
---   COIDS1504 (id=15) - Manejo de Estructuras de Datos
+-- Perfil determinístico por estudiante_id, (estudiante_id * 37) % 100,
+-- compartido con mongo/seed_nosql_events.js:
+--   < 30  DESTACADO  5 módulos por ciclo, aprueba ~95 %
+--   < 75  REGULAR    4-5 módulos por ciclo, aprueba ~85 %
+--   resto EN RIESGO  2-3 módulos por ciclo, aprueba ~60 %, a veces posterga recursar
+--                    lo reprobado (queda bloqueado: regla R4)
+-- Módulos difíciles (COIDS0104, COIDS1104, COIDS1204, COIDS1504): 20 puntos menos
+-- de probabilidad de aprobar, para que aparezcan como cuellos de botella.
+-- setseed fija la secuencia aleatoria: cada despliegue genera los mismos datos.
 -- =====================
 
-CREATE TEMPORARY TABLE cohorte_ciclo_map (
-    cohorte INT,
-    ciclo_sugerido INT,
-    ciclo_codigo VARCHAR(10)
-);
-
-INSERT INTO cohorte_ciclo_map VALUES
-(2023, 3, '2024-01'), (2023, 4, '2024-02'), (2023, 5, '2025-01'),
-(2023, 6, '2025-02'), (2023, 7, '2026-01'), (2023, 8, '2026-02'),
-(2024, 1, '2024-01'), (2024, 2, '2024-02'), (2024, 3, '2025-01'),
-(2024, 4, '2025-02'), (2024, 5, '2026-01'), (2024, 6, '2026-02'),
-(2025, 1, '2025-01'), (2025, 2, '2025-02'), (2025, 3, '2026-01');
+SELECT setseed(0.2026);
 
 DO $$
 DECLARE
     v_est RECORD;
+    v_ciclo RECORD;
     v_mod RECORD;
-    v_ciclo_id INT;
-    v_fecha_inicio DATE;
+    v_profile TEXT;
+    v_load INT;
+    v_semester INT;
+    v_current_ciclo INT;
+    v_pass DOUBLE PRECISION;
+    v_withdraw DOUBLE PRECISION;
+    v_approved INT[];
+    v_failed INT[];
+    v_cycle_approved INT[];
+    v_cycle_failed INT[];
+    v_insc_id INT;
     v_nota NUMERIC(4,2);
     v_estado VARCHAR(20);
-    v_rand DOUBLE PRECISION;
-    v_insc_id INT;
-    v_limit INT;
-    v_start_cs INT;
-    v_end_cs INT;
 BEGIN
-    FOR v_est IN SELECT estudiante_id, cohorte FROM Estudiante LOOP
+    SELECT ciclo_id INTO v_current_ciclo FROM CicloAcademico ORDER BY fecha_inicio DESC LIMIT 1;
 
-        IF v_est.cohorte = 2023 THEN
-            v_start_cs := 3; v_end_cs := 8; v_limit := 7;
-        ELSIF v_est.cohorte = 2024 THEN
-            v_start_cs := 1; v_end_cs := 6; v_limit := 7;
-        ELSIF v_est.cohorte = 2025 THEN
-            v_start_cs := 1; v_end_cs := 3; v_limit := 4;
-        END IF;
+    FOR v_est IN SELECT estudiante_id, cohorte FROM Estudiante ORDER BY estudiante_id LOOP
+        v_profile := CASE
+            WHEN (v_est.estudiante_id * 37) % 100 < 30 THEN 'DESTACADO'
+            WHEN (v_est.estudiante_id * 37) % 100 < 75 THEN 'REGULAR'
+            ELSE 'RIESGO'
+        END;
+        v_approved := '{}';
+        v_failed := '{}';
+        v_semester := 0;
 
-        FOR v_mod IN
-            SELECT m.modulo_id, m.ciclo_sugerido, m.codigo
-            FROM Modulo m
-            WHERE m.ciclo_sugerido BETWEEN v_start_cs AND v_end_cs
-            ORDER BY random()
-            LIMIT v_limit
+        FOR v_ciclo IN
+            SELECT ciclo_id, fecha_inicio
+            FROM CicloAcademico
+            WHERE fecha_inicio >= make_date(v_est.cohorte, 1, 1)
+            ORDER BY fecha_inicio
         LOOP
-            SELECT ca.ciclo_id, ca.fecha_inicio
-            INTO v_ciclo_id, v_fecha_inicio
-            FROM cohorte_ciclo_map ccm
-            JOIN CicloAcademico ca ON ca.codigo = ccm.ciclo_codigo
-            WHERE ccm.cohorte = v_est.cohorte
-              AND ccm.ciclo_sugerido = v_mod.ciclo_sugerido;
+            v_semester := v_semester + 1;
+            v_load := CASE v_profile
+                WHEN 'DESTACADO' THEN 5
+                WHEN 'REGULAR' THEN 4 + floor(random() * 2)::int
+                ELSE 2 + floor(random() * 2)::int
+            END;
+            v_cycle_approved := '{}';
+            v_cycle_failed := '{}';
 
-            IF v_ciclo_id IS NULL THEN
-                CONTINUE;
-            END IF;
+            -- enrollable: not approved, every prerequisite approved before this cycle
+            FOR v_mod IN
+                SELECT m.modulo_id, m.codigo
+                FROM Modulo m
+                WHERE m.ciclo_sugerido <= v_semester
+                  AND NOT (m.modulo_id = ANY (v_approved))
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM Prerrequisito p
+                      WHERE p.modulo_id = m.modulo_id
+                        AND NOT (p.prerrequisito_id = ANY (v_approved)))
+                ORDER BY (m.modulo_id = ANY (v_failed) AND (v_profile <> 'RIESGO' OR random() < 0.5)) DESC,
+                         m.ciclo_sugerido, random()
+                LIMIT v_load
+            LOOP
+                INSERT INTO Inscripcion (estudiante_id, modulo_id, ciclo_id, fecha_inscripcion)
+                VALUES (v_est.estudiante_id, v_mod.modulo_id, v_ciclo.ciclo_id,
+                        v_ciclo.fecha_inicio + (random() * 14)::int)
+                RETURNING inscripcion_id INTO v_insc_id;
 
-            INSERT INTO Inscripcion (estudiante_id, modulo_id, ciclo_id, fecha_inscripcion)
-            VALUES (v_est.estudiante_id, v_mod.modulo_id, v_ciclo_id,
-                    v_fecha_inicio + (random() * 14)::int)
-            RETURNING inscripcion_id INTO v_insc_id;
-
-            v_rand := random();
-
-            IF v_mod.modulo_id IN (1, 11, 12, 15) THEN
-                -- Módulos difíciles: ~55% APROBADO, ~35% REPROBADO, ~10% RETIRADO
-                IF v_rand < 0.10 THEN
-                    v_nota := 0.00;
-                    v_estado := 'RETIRADO';
-                ELSIF v_rand < 0.45 THEN
-                    v_nota := round((random() * 5.99 + 1.00)::numeric, 2);
-                    v_estado := 'REPROBADO';
+                IF v_ciclo.ciclo_id = v_current_ciclo THEN
+                    v_nota := NULL;
+                    v_estado := 'CURSANDO';
                 ELSE
-                    v_nota := LEAST(round((random() * 3.00 + 7.00)::numeric, 2), 10.00);
-                    v_estado := 'APROBADO';
-                END IF;
-            ELSE
-                -- Módulos normales: ~70% APROBADO, ~20% REPROBADO, ~10% RETIRADO
-                IF v_rand < 0.10 THEN
-                    v_nota := 0.00;
-                    v_estado := 'RETIRADO';
-                ELSIF v_rand < 0.30 THEN
-                    v_nota := round((random() * 5.99 + 1.00)::numeric, 2);
-                    v_estado := 'REPROBADO';
-                ELSE
-                    v_nota := LEAST(round((random() * 3.00 + 7.00)::numeric, 2), 10.00);
-                    v_estado := 'APROBADO';
-                END IF;
-            END IF;
+                    v_pass := CASE v_profile WHEN 'DESTACADO' THEN 0.95 WHEN 'REGULAR' THEN 0.85 ELSE 0.60 END
+                        - CASE WHEN v_mod.codigo IN ('COIDS0104', 'COIDS1104', 'COIDS1204', 'COIDS1504') THEN 0.20 ELSE 0 END;
+                    v_withdraw := CASE WHEN v_profile = 'RIESGO' THEN 0.08 ELSE 0.03 END;
 
-            INSERT INTO Calificacion (inscripcion_id, nota_final, estado_evaluacion)
-            VALUES (v_insc_id, v_nota, v_estado);
+                    IF random() < v_withdraw THEN
+                        v_nota := 0.00;
+                        v_estado := 'RETIRADO';
+                    ELSIF random() < v_pass THEN
+                        v_nota := CASE v_profile
+                            WHEN 'DESTACADO' THEN round((8.00 + random() * 2.00)::numeric, 2)
+                            ELSE round((7.00 + random() * 3.00)::numeric, 2)
+                        END;
+                        v_estado := 'APROBADO';
+                    ELSE
+                        v_nota := round((2.00 + random() * 4.99)::numeric, 2);
+                        v_estado := 'REPROBADO';
+                    END IF;
+                END IF;
 
+                INSERT INTO Calificacion (inscripcion_id, nota_final, estado_evaluacion)
+                VALUES (v_insc_id, LEAST(v_nota, 10.00), v_estado);
+
+                IF v_estado = 'APROBADO' THEN
+                    v_cycle_approved := v_cycle_approved || v_mod.modulo_id;
+                ELSIF v_estado IN ('REPROBADO', 'RETIRADO') THEN
+                    v_cycle_failed := v_cycle_failed || v_mod.modulo_id;
+                END IF;
+            END LOOP;
+
+            -- results unlock modules only from the next cycle
+            v_approved := v_approved || v_cycle_approved;
+            v_failed := ARRAY(
+                SELECT unnest(v_failed || v_cycle_failed)
+                EXCEPT
+                SELECT unnest(v_approved));
         END LOOP;
     END LOOP;
 END $$;
-
-DROP TABLE cohorte_ciclo_map;
 
 -- =====================
 -- 5 Usuarios de Prueba
