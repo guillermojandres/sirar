@@ -303,7 +303,7 @@ BEGIN
                 END IF;
 
                 INSERT INTO Calificacion (inscripcion_id, nota_final, estado_evaluacion)
-                VALUES (v_insc_id, LEAST(v_nota, 10.00), v_estado);
+                VALUES (v_insc_id, CASE WHEN v_nota IS NULL THEN NULL ELSE LEAST(v_nota, 10.00) END, v_estado);
 
                 IF v_estado = 'APROBADO' THEN
                     v_cycle_approved := v_cycle_approved || v_mod.modulo_id;
