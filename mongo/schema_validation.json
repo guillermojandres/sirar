@@ -5,11 +5,11 @@
     "properties": {
       "estudianteId": {
         "bsonType": "string",
-        "description": "Identificador único del estudiante (ej. EST-1)"
+        "description": "Identificador del estudiante: EST-{estudiante_id} (ej. EST-1)"
       },
       "moduloId": {
         "bsonType": "string",
-        "description": "Código del módulo (ej. MOD-1)"
+        "description": "Código oficial del módulo (ej. COIDS0104)"
       },
       "tipo": {
         "enum": ["acceso", "entrega_tarea", "foro", "descarga_material"],
