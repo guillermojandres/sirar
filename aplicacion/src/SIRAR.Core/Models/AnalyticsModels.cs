@@ -8,4 +8,4 @@ public sealed record BottleneckRow(string Code, string Name, int Dependents, int
 
 public sealed record DashboardKpis(int Students, int Modules, int Facts, decimal ApprovalRate, int PendingAlerts, int HighRiskAlerts);
 
-public sealed record EtlResult(int Careers, int Cycles, int Modules, int Students, int OltpFacts, int CsvRows, int CsvRejected, int TotalFacts, long Milliseconds);
+public sealed record EtlResult(int Careers, int Cycles, int Modules, int Students, int OltpFacts, int TotalFacts, long Milliseconds);

@@ -43,3 +43,19 @@ public sealed class AuditRepository(SirarDbContext db) : IAuditRepository
         await db.SaveChangesAsync(cancellationToken);
     }
 }
+
+public sealed class IngestionRepository(SirarDbContext db) : IIngestionRepository
+{
+    public async Task<int> AddAsync(IngestionLog log, CancellationToken cancellationToken = default)
+    {
+        db.IngestionLogs.Add(log);
+        await db.SaveChangesAsync(cancellationToken);
+        return log.Id;
+    }
+
+    public Task<IngestionLog?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
+        db.IngestionLogs.AsNoTracking().FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
+
+    public Task<IngestionLog[]> GetRecentAsync(int take, CancellationToken cancellationToken = default) =>
+        db.IngestionLogs.AsNoTracking().OrderByDescending(l => l.CreatedAt).Take(take).ToArrayAsync(cancellationToken);
+}

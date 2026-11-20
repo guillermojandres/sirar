@@ -28,6 +28,7 @@ public sealed class FakeCurriculum : ICurriculumRepository
     public Task<CurriculumEdge[]> GetEdgesAsync(CancellationToken c = default) =>
         Task.FromResult(Prerequisites.Select(p => new CurriculumEdge(Modules.First(m => m.Id == p.PrerequisiteId).Code, Modules.First(m => m.Id == p.ModuleId).Code)).ToArray());
     public Task<int> GetActivePlanIdAsync(CancellationToken c = default) => Task.FromResult(1);
+    public Task<string[]> GetCareerCodesAsync(CancellationToken c = default) => Task.FromResult(new[] { "IDS" });
     public Task AddModuleAsync(Module module, CancellationToken c = default) { Modules.Add(module); return Task.CompletedTask; }
     public Task UpdateModuleAsync(Module module, CancellationToken c = default) => Task.CompletedTask;
     public Task<bool> DeleteModuleAsync(string code, CancellationToken c = default) => Task.FromResult(Modules.RemoveAll(m => m.Code == code) > 0);

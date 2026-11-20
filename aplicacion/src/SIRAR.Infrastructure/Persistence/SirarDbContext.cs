@@ -18,6 +18,7 @@ public sealed class SirarDbContext(DbContextOptions<SirarDbContext> options) : D
     public DbSet<Alert> Alerts => Set<Alert>();
     public DbSet<SystemParameter> Parameters => Set<SystemParameter>();
     public DbSet<AccessAudit> AccessAudits => Set<AccessAudit>();
+    public DbSet<IngestionLog> IngestionLogs => Set<IngestionLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -152,6 +153,22 @@ public sealed class SirarDbContext(DbContextOptions<SirarDbContext> options) : D
             entity.Property(e => e.IpAddress).HasColumnName("ip");
             entity.Property(e => e.StatusCode).HasColumnName("codigo_estado");
             entity.Property(e => e.CreatedAt).HasColumnName("fecha").HasColumnType("timestamp without time zone");
+        });
+
+        modelBuilder.Entity<IngestionLog>(entity =>
+        {
+            entity.ToTable("ingesta_historica");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("ingesta_id");
+            entity.Property(e => e.FileName).HasColumnName("nombre_archivo");
+            entity.Property(e => e.Username).HasColumnName("usuario");
+            entity.Property(e => e.CreatedAt).HasColumnName("fecha").HasColumnType("timestamp without time zone");
+            entity.Property(e => e.TotalRows).HasColumnName("filas_totales");
+            entity.Property(e => e.LoadedRows).HasColumnName("filas_cargadas");
+            entity.Property(e => e.RejectedRows).HasColumnName("filas_rechazadas");
+            entity.Property(e => e.TotalFacts).HasColumnName("hechos_dw");
+            entity.Property(e => e.Milliseconds).HasColumnName("duracion_ms");
+            entity.Property(e => e.RejectionsJson).HasColumnName("detalle_rechazos");
         });
     }
 }

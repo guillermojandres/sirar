@@ -39,3 +39,18 @@ CREATE TABLE IF NOT EXISTS auditoria_acceso (
 );
 
 CREATE INDEX IF NOT EXISTS ix_auditoria_fecha ON auditoria_acceso (fecha DESC);
+
+CREATE TABLE IF NOT EXISTS ingesta_historica (
+    ingesta_id SERIAL PRIMARY KEY,
+    nombre_archivo VARCHAR(200) NOT NULL,
+    usuario VARCHAR(50),
+    fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    filas_totales INT NOT NULL,
+    filas_cargadas INT NOT NULL,
+    filas_rechazadas INT NOT NULL,
+    hechos_dw INT NOT NULL,
+    duracion_ms BIGINT NOT NULL,
+    detalle_rechazos TEXT
+);
+
+CREATE INDEX IF NOT EXISTS ix_ingesta_fecha ON ingesta_historica (fecha DESC);

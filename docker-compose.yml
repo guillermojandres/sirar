@@ -81,14 +81,12 @@ services:
       MongoDb__ConnectionString: mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD}@sirar-mongo:27017/?authSource=admin
       MongoDb__Database: ${MONGO_DB:-sirar_nosql_db}
       Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (min 32 chars)}
-      Etl__CsvPath: /app/data/notas_historicas.csv
       Etl__HashSalt: ${ETL_HASH_SALT:-}
       Seed__ApplyExtensions: "true"
       Seed__DemoUsers: ${SEED_DEMO_USERS:-true}
       Seed__DemoPassword: ${DEMO_PASSWORD:?set DEMO_PASSWORD in .env}
       TZ: ${TZ:-America/El_Salvador}
     volumes:
-      - ./postgres/notas_historicas.csv:/app/data/notas_historicas.csv:ro
       - sirar-web-keys:/home/app/.aspnet/DataProtection-Keys
     depends_on:
       sirar-postgres:

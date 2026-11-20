@@ -109,3 +109,17 @@ public class AccessAudit
     public int StatusCode { get; set; }
     public DateTime CreatedAt { get; set; }
 }
+
+public class IngestionLog
+{
+    public int Id { get; set; }
+    public string FileName { get; set; } = string.Empty;
+    public string? Username { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public int TotalRows { get; set; }
+    public int LoadedRows { get; set; }
+    public int RejectedRows { get; set; }
+    public int TotalFacts { get; set; }
+    public long Milliseconds { get; set; }
+    public string? RejectionsJson { get; set; }
+}

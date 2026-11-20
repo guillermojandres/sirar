@@ -32,6 +32,9 @@ public sealed class CurriculumRepository(SirarDbContext db) : ICurriculumReposit
         return plan?.Id ?? throw new InvalidOperationException("No study plan registered.");
     }
 
+    public Task<string[]> GetCareerCodesAsync(CancellationToken cancellationToken = default) =>
+        db.Careers.AsNoTracking().Select(c => c.Code).ToArrayAsync(cancellationToken);
+
     public async Task AddModuleAsync(Module module, CancellationToken cancellationToken = default)
     {
         db.Modules.Add(module);
