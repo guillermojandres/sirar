@@ -1,0 +1,37 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Ejecutar pruebas
+        run: dotnet test aplicacion/src/SIRAR.Tests --configuration Release
+
+  deploy:
+    name: Despliegue on-premise
+    needs: test
+    runs-on: [self-hosted, linux, sirar]
+    env:
+      SIRAR_DIR: ${{ vars.SIRAR_DIR || '/home/greenenergy/sirar' }}
+    steps:
+      - name: Actualizar código
+        run: |
+          cd "$SIRAR_DIR"
+          git fetch --prune origin main
+          git reset --hard "$GITHUB_SHA"
+      - name: Desplegar
+        run: bash "$SIRAR_DIR/scripts/deploy.sh"

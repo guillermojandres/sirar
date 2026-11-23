@@ -31,7 +31,7 @@ Primera ejecución (2–4 min):
 | http://localhost:8080/swagger | Documentación de la API |
 | http://localhost:8080/health | Estado de PostgreSQL y MongoDB |
 
-Cuentas demo (contraseña = `DEMO_PASSWORD`): `admin`, `coordinador` (también `coord1`, `coord2`), estudiantes con su carnet (p. ej. `240002`) o `est_2401` / `est_2501`.
+Cuentas demo: `admin`, `coordinador`, `coord1` y `coord2` con la contraseña `DEMO_PASSWORD`. Cada estudiante entra con su carnet como usuario y como contraseña temporal (p. ej. `895023`) y debe cambiarla en el primer inicio de sesión. El carnet son 4 dígitos más los 2 últimos del año de ingreso.
 
 Después de levantar: entrar como `coordinador` → **Actualizar indicadores** → **Generar alertas**. Las notas históricas adicionales se cargan desde **Indicadores → Importar CSV**.
 
@@ -55,6 +55,16 @@ Para reinicializar las bases desde cero (borra los datos): `docker compose down 
 | Solo PostgreSQL | `cd postgres && docker compose up -d` |
 | Solo MongoDB | `cd mongo && docker compose up -d` |
 | Solo la app (bases en la nube) | `cd aplicacion && cp .env.example .env && docker compose up -d --build` |
+
+## Despliegue on-premise con integración continua
+
+Producción: servidor Debian con Docker, publicado en `https://sirar.sentinelapps.net` mediante Cloudflare Tunnel hacia `127.0.0.1:8080`, sin puertos abiertos en el router.
+
+1. Clonar el repositorio en el servidor con una deploy key de solo lectura y crear `.env` con contraseñas propias y `WEB_PORT=127.0.0.1:8080`.
+2. Primer arranque: `./scripts/deploy.sh`.
+3. Registrar un runner autoalojado de GitHub Actions en el servidor con la etiqueta `sirar`.
+
+Cada push a `main` ejecuta `.github/workflows/deploy.yml`: corre las pruebas en GitHub y, si pasan, el runner del servidor actualiza el código y ejecuta `scripts/deploy.sh`, que reconstruye los contenedores y espera a que `/health` responda. Las bases conservan sus datos entre despliegues.
 
 ## Despliegue en la nube gratuita
 

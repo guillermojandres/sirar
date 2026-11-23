@@ -52,13 +52,13 @@ docker compose up -d --build
 
 ## Cuentas de demostración
 
-Contraseña de todas: valor de `Seed__DemoPassword` (por defecto `Sirar2026!`).
+| Rol | Usuario | Contraseña inicial |
+|---|---|---|
+| Administrador | `admin` | `Seed__DemoPassword` |
+| Coordinador | `coordinador`, `coord1`, `coord2` | `Seed__DemoPassword` |
+| Estudiante | su carnet (p. ej. `895023`) | el mismo carnet, temporal |
 
-| Rol | Usuario |
-|---|---|
-| Administrador | `admin` |
-| Coordinador | `coordinador` |
-| Estudiante | su carnet (p. ej. `240061`) |
+Las cuentas se crean solo si no existen; un reinicio nunca restablece contraseñas. Toda contraseña asignada por el administrador es temporal y se cambia en el primer inicio de sesión.
 
 ## API REST
 
@@ -96,7 +96,7 @@ Modal **Importar CSV** en Indicadores, o `POST /api/ingesta` (multipart, campo `
 
 ## Gestión de usuarios
 
-**Administración → Usuarios** o `api/usuarios` (solo administrador): búsqueda por usuario, nombre o carnet, filtro por rol, paginación, alta, edición, restablecimiento de contraseña y eliminación. Reglas en `UserService`: usuario único, contraseña de 8+ caracteres con letras y números, estudiantes vinculados a un carnet existente y libre, no eliminarse a sí mismo y siempre al menos un administrador.
+**Administración → Usuarios** o `api/usuarios` (solo administrador): búsqueda por usuario, nombre o carnet, filtro por rol, paginación, alta, edición, restablecimiento de contraseña y eliminación. Reglas en `UserService`: usuario único, estudiantes vinculados a un carnet existente y libre con usuario y contraseña temporal igual al carnet, contraseñas de 8+ caracteres con letras, números y símbolos, cambio obligatorio tras cada contraseña temporal, no eliminarse a sí mismo y siempre al menos un administrador. La API de token rechaza con 403 las cuentas con contraseña temporal.
 
 ## Reportes PDF
 
