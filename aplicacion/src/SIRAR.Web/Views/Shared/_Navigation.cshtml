@@ -53,3 +53,11 @@
         }
     }
 </nav>
+@if (Model == Roles.Administrator)
+{
+    <div class="app-sidebar-footer">
+        <a href="/swagger" class="app-nav-link" target="_blank" rel="noopener" title="Documentación de la API">
+            <i class="bi bi-braces" aria-hidden="true"></i><span class="app-nav-text">Documentación de la API</span>
+        </a>
+    </div>
+}
