@@ -18,14 +18,41 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
     public byte[] Render(IndicatorsReport report) => Build(report.Meta, column =>
     {
+        var section = report.Section;
         var kpis = report.Kpis;
-        column.KpiRow(
-            ("Estudiantes", Number(kpis.Students), Tones.Info),
-            ("Tasa de aprobación", $"{Number(kpis.ApprovalRate, "0.#")}%", Tones.Success),
-            ("Hechos en el DW", Number(kpis.Facts), Tones.Primary),
-            ("Alertas pendientes", Number(kpis.PendingAlerts), Tones.Accent));
 
+        if (section == IndicatorSection.All)
+        {
+            column.KpiRow(
+                ("Estudiantes", Number(kpis.Students), Tones.Info),
+                ("Tasa de aprobación", $"{Number(kpis.ApprovalRate, "0.#")}%", Tones.Success),
+                ("Hechos en el DW", Number(kpis.Facts), Tones.Primary),
+                ("Alertas pendientes", Number(kpis.PendingAlerts), Tones.Accent));
+        }
+
+        if (section is IndicatorSection.All or IndicatorSection.Approval) ApprovalSection(column, report, section == IndicatorSection.Approval);
+        if (section is IndicatorSection.All or IndicatorSection.Cohorts) CohortSection(column, report.CohortAverages, section == IndicatorSection.Cohorts);
+        if (section is IndicatorSection.All or IndicatorSection.Bottlenecks) BottleneckSection(column, report.Bottlenecks, section == IndicatorSection.Bottlenecks);
+        if ((section == IndicatorSection.All && report.ModuleActivity.Length > 0) || section == IndicatorSection.Activity)
+        {
+            ActivitySection(column, report.ModuleActivity, section == IndicatorSection.Activity);
+        }
+    });
+
+    private static void ApprovalSection(ColumnDescriptor column, IndicatorsReport report, bool standalone)
+    {
         var rates = report.ApprovalRates.OrderBy(r => r.ApprovalRate).ToArray();
+        if (standalone && rates.Length > 0)
+        {
+            var total = rates.Sum(r => r.Total);
+            var approved = rates.Sum(r => r.Approved);
+            column.KpiRow(
+                ("Módulos", Number(rates.Length), Tones.Neutral),
+                ("Aprobación global", $"{Number(total == 0 ? 0 : approved * 100m / total, "0.#")}%", Tones.Success),
+                ("Menor tasa", $"{Number(rates.First().ApprovalRate, "0.#")}%", Tones.Accent),
+                ("Mayor tasa", $"{Number(rates.Last().ApprovalRate, "0.#")}%", Tones.Primary));
+        }
+
         column.Section("Tasa de aprobación por módulo", "Inscripciones aprobadas sobre el total, de menor a mayor", body =>
             body.DataTable(
                 [new("Código", 62, IsConstant: true), new("Módulo", 3), new("Inscritos", 54, true, true),
@@ -34,15 +61,45 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 (row, rate) => row.Mono(rate.Code).Text(rate.Name).Text(Number(rate.Total)).Text(Number(rate.Approved))
                     .Text($"{Number(rate.ApprovalRate, "0.#")}%", bold: true)
                     .Cell(cell => cell.Bar((double)rate.ApprovalRate / 100, ApprovalColor(rate.ApprovalRate)))));
+    }
 
-        column.Section("Evolución del promedio por cohorte", "Promedio de nota final por ciclo académico, sin retiros", body => CohortMatrix(body, report.CohortAverages));
+    private static void CohortSection(ColumnDescriptor column, CohortAverageRow[] rows, bool standalone)
+    {
+        if (standalone && rows.Length > 0)
+        {
+            column.KpiRow(
+                ("Cohortes", Number(rows.Select(r => r.Cohort).Distinct().Count()), Tones.Info),
+                ("Ciclos", Number(rows.Select(r => r.CycleCode).Distinct().Count()), Tones.Neutral),
+                ("Promedio general", Number(rows.Sum(r => r.Average * r.Total) / Math.Max(1, rows.Sum(r => r.Total)), "0.00"), Tones.Primary),
+                ("Registros", Number(rows.Sum(r => r.Total)), Tones.Success));
+        }
 
-        var maxScore = report.Bottlenecks.Length == 0 ? 1 : (double)report.Bottlenecks.Max(b => b.Score);
+        column.Section("Evolución del promedio por cohorte", "Promedio de nota final por ciclo académico, sin retiros", body => body.Column(content =>
+        {
+            content.Spacing(10);
+            if (rows.Length > 0) content.Item().Element(chart => CohortChart(chart, rows));
+            content.Item().Element(matrix => CohortMatrix(matrix, rows));
+        }));
+    }
+
+    private static void BottleneckSection(ColumnDescriptor column, BottleneckRow[] bottlenecks, bool standalone)
+    {
+        if (standalone && bottlenecks.Length > 0)
+        {
+            var top = bottlenecks[0];
+            column.KpiRow(
+                ("Módulos críticos", Number(bottlenecks.Length), Tones.Accent),
+                ("Mayor índice", Number(top.Score, "0.00"), Tones.Accent),
+                ("Módulo más crítico", top.Code, Tones.Primary),
+                ("Bloquea", Number(top.Dependents), Tones.Neutral));
+        }
+
+        var maxScore = bottlenecks.Length == 0 ? 1 : (double)bottlenecks.Max(b => b.Score);
         column.Section("Módulos cuello de botella", "Índice = tasa de reprobación × módulos que bloquea en el grafo", body =>
             body.DataTable(
                 [new("#", 22, IsConstant: true), new("Código", 62, IsConstant: true), new("Módulo", 3),
                  new("Bloquea", 50, true, true), new("Reprobación", 66, true, true), new("Índice", 1.4f)],
-                report.Bottlenecks.Take(15).Select((b, i) => (Position: i + 1, Row: b)).ToArray(),
+                bottlenecks.Take(standalone ? 30 : 15).Select((b, i) => (Position: i + 1, Row: b)).ToArray(),
                 (row, item) => row.Text(item.Position.ToString(), muted: true).Mono(item.Row.Code).Text(item.Row.Name)
                     .Text(Number(item.Row.Dependents)).Text($"{Number(item.Row.FailureRate, "0.#")}%")
                     .Cell(cell => cell.Row(r =>
@@ -50,17 +107,106 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
                         r.RelativeItem().Element(bar => bar.Bar((double)item.Row.Score / maxScore, ReportTheme.Accent));
                         r.ConstantItem(32).AlignRight().Text(Number(item.Row.Score, "0.00")).FontSize(8).SemiBold();
                     }))));
+    }
 
-        if (report.ModuleActivity.Length > 0)
+    private static void ActivitySection(ColumnDescriptor column, ModuleActivity[] activity, bool standalone)
+    {
+        if (standalone && activity.Length > 0)
         {
-            column.Section("Actividad en el aula virtual por módulo", "Agregación MongoDB sobre eventos de acceso, tareas, foros y descargas", body =>
-                body.DataTable(
-                    [new("Módulo", 2), new("Eventos", 1, true), new("Minutos", 1, true), new("Promedio por sesión", 1.2f, true)],
-                    report.ModuleActivity.Take(12).ToArray(),
-                    (row, activity) => row.Mono(activity.ModuleKey).Text(Number(activity.Events)).Text(Number(activity.Minutes))
-                        .Text($"{activity.AverageMinutes:0.#} min")));
+            column.KpiRow(
+                ("Eventos", Number(activity.Sum(a => a.Events)), Tones.Info),
+                ("Minutos", Number(activity.Sum(a => a.Minutes)), Tones.Primary),
+                ("Módulos con actividad", Number(activity.Length), Tones.Neutral),
+                ("Promedio por sesión", $"{activity.Average(a => a.AverageMinutes):0.#} min", Tones.Success));
         }
-    });
+
+        var rows = activity.Take(standalone ? 30 : 12).ToArray();
+        var maxEvents = rows.Length == 0 ? 1 : rows.Max(a => a.Events);
+        column.Section("Actividad en el aula virtual por módulo", "Agregación MongoDB sobre eventos de acceso, tareas, foros y descargas", body =>
+            body.DataTable(
+                [new("Módulo", 74, IsConstant: true), new("Eventos", 60, true, true), new("Minutos", 66, true, true),
+                 new("Promedio", 62, true, true), new("", 2)],
+                rows,
+                (row, item) => row.Mono(item.ModuleKey).Text(Number(item.Events), bold: true).Text(Number(item.Minutes))
+                    .Text($"{item.AverageMinutes:0.#} min", muted: true)
+                    .Cell(cell => cell.Bar((double)item.Events / maxEvents, ReportTheme.Info))));
+    }
+
+    // line chart as vector svg; labels are laid out by questpdf to use the embedded font
+    private static readonly string[] SeriesColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
+
+    private static void CohortChart(IContainer container, CohortAverageRow[] rows)
+    {
+        var cycles = rows.Select(r => r.CycleCode).Distinct().OrderBy(c => c).ToArray();
+        var cohorts = rows.Select(r => r.Cohort).Distinct().OrderBy(c => c).ToArray();
+        var min = Math.Floor((double)rows.Min(r => r.Average) * 2) / 2 - 0.5;
+        var max = Math.Ceiling((double)rows.Max(r => r.Average) * 2) / 2 + 0.5;
+        const double width = 520, height = 170;
+
+        double X(int index) => (index + 0.5) * width / cycles.Length;
+        double Y(decimal value) => height - ((double)value - min) / (max - min) * height;
+
+        var svg = new System.Text.StringBuilder();
+        svg.Append(FormattableString.Invariant($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\">"));
+        for (var step = 0; step <= 4; step++)
+        {
+            var y = height * step / 4;
+            svg.Append(FormattableString.Invariant($"<line x1=\"0\" y1=\"{y:0.##}\" x2=\"{width}\" y2=\"{y:0.##}\" stroke=\"{ReportTheme.Border}\" stroke-width=\"0.6\"/>"));
+        }
+
+        for (var c = 0; c < cohorts.Length; c++)
+        {
+            var color = SeriesColors[c % SeriesColors.Length];
+            var points = new List<string>();
+            for (var i = 0; i < cycles.Length; i++)
+            {
+                var value = rows.FirstOrDefault(r => r.Cohort == cohorts[c] && r.CycleCode == cycles[i]);
+                if (value is null) continue;
+                points.Add(FormattableString.Invariant($"{X(i):0.##},{Y(value.Average):0.##}"));
+            }
+
+            if (points.Count > 1) svg.Append($"<polyline fill=\"none\" stroke=\"{color}\" stroke-width=\"2\" stroke-linejoin=\"round\" points=\"{string.Join(' ', points)}\"/>");
+            foreach (var point in points)
+            {
+                var xy = point.Split(',');
+                svg.Append($"<circle cx=\"{xy[0]}\" cy=\"{xy[1]}\" r=\"3.2\" fill=\"{color}\" stroke=\"#ffffff\" stroke-width=\"1.2\"/>");
+            }
+        }
+
+        svg.Append("</svg>");
+
+        container.Column(chart =>
+        {
+            chart.Item().Row(row =>
+            {
+                row.ConstantItem(26).Column(axis =>
+                {
+                    axis.Item().Height(56).AlignTop().Text(max.ToString("0.0", ReportTheme.Culture)).FontSize(7).FontColor(ReportTheme.Muted);
+                    axis.Item().Height(56).AlignMiddle().Text(((max + min) / 2).ToString("0.0", ReportTheme.Culture)).FontSize(7).FontColor(ReportTheme.Muted);
+                    axis.Item().Height(56).AlignBottom().Text(min.ToString("0.0", ReportTheme.Culture)).FontSize(7).FontColor(ReportTheme.Muted);
+                });
+                row.RelativeItem().Height(168).Svg(svg.ToString()).FitArea();
+            });
+            chart.Item().PaddingLeft(26).Row(labels =>
+            {
+                foreach (var cycle in cycles) labels.RelativeItem().AlignCenter().Text(cycle).FontSize(7).FontColor(ReportTheme.Muted);
+            });
+            chart.Item().PaddingTop(6).PaddingLeft(26).Row(legend =>
+            {
+                legend.Spacing(12);
+                for (var c = 0; c < cohorts.Length; c++)
+                {
+                    var color = SeriesColors[c % SeriesColors.Length];
+                    legend.AutoItem().Row(item =>
+                    {
+                        item.ConstantItem(10).AlignMiddle().Height(3).Background(color);
+                        item.ConstantItem(4);
+                        item.AutoItem().Text($"Cohorte {cohorts[c]}").FontSize(8).FontColor(ReportTheme.Text);
+                    });
+                }
+            });
+        });
+    }
 
     public byte[] Render(StudentRecordReport report) => Build(report.Meta, column =>
     {

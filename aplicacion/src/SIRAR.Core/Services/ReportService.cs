@@ -15,16 +15,28 @@ public sealed class ReportService(
     IngestionService ingestionService,
     IPdfReportRenderer renderer)
 {
-    public async Task<ReportFile> IndicatorsAsync(string generatedBy, CancellationToken cancellationToken = default)
+    public async Task<ReportFile> IndicatorsAsync(string generatedBy, IndicatorSection section = IndicatorSection.All, CancellationToken cancellationToken = default)
     {
+        var (title, subtitle, slug) = section switch
+        {
+            IndicatorSection.Approval => ("Tasa de aprobación por módulo", "Indicadores del Data Warehouse · inscripciones aprobadas sobre el total", "aprobacion-por-modulo"),
+            IndicatorSection.Cohorts => ("Evolución del promedio por cohorte", "Indicadores del Data Warehouse · nota final promedio por ciclo", "promedio-por-cohorte"),
+            IndicatorSection.Bottlenecks => ("Módulos cuello de botella", "Indicadores del Data Warehouse · reprobación combinada con dependientes", "cuellos-de-botella"),
+            IndicatorSection.Activity => ("Actividad en el aula virtual", "Agregación MongoDB por módulo", "actividad-por-modulo"),
+            _ => ("Indicadores del Data Warehouse", "Rendimiento académico por módulo, cohorte y cuellos de botella", "indicadores-dw")
+        };
+
+        bool Includes(IndicatorSection part) => section == IndicatorSection.All || section == part;
+
         var report = new IndicatorsReport(
-            Meta("Indicadores del Data Warehouse", "Rendimiento académico por módulo, cohorte y cuellos de botella", generatedBy),
+            Meta(title, subtitle, generatedBy),
+            section,
             await analyticsRepository.GetKpisAsync(cancellationToken),
-            await analyticsRepository.GetApprovalRatesAsync(cancellationToken),
-            await analyticsRepository.GetCohortAveragesAsync(cancellationToken),
-            await analyticsRepository.GetBottlenecksAsync(0, 3, cancellationToken),
-            await SafeModuleActivityAsync(cancellationToken));
-        return File("indicadores-dw", renderer.Render(report));
+            Includes(IndicatorSection.Approval) ? await analyticsRepository.GetApprovalRatesAsync(cancellationToken) : [],
+            Includes(IndicatorSection.Cohorts) ? await analyticsRepository.GetCohortAveragesAsync(cancellationToken) : [],
+            Includes(IndicatorSection.Bottlenecks) ? await analyticsRepository.GetBottlenecksAsync(0, 3, cancellationToken) : [],
+            Includes(IndicatorSection.Activity) ? await SafeModuleActivityAsync(cancellationToken) : []);
+        return File(slug, renderer.Render(report));
     }
 
     public async Task<ReportFile> StudentRecordAsync(string carnet, string generatedBy, CancellationToken cancellationToken = default)

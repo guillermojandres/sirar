@@ -1,5 +1,6 @@
 @{
     ViewData["Title"] = "Indicadores DW";
+    var importModal = ImportModals.HistoricalGrades;
 }
 <div class="cs-page-header">
     <div>
@@ -7,12 +8,14 @@
         <h1 class="cs-page-title">Indicadores analíticos</h1>
         <p class="cs-page-subtitle">Modelo estrella fact_rendimiento alimentado por el OLTP y la ingesta de notas históricas</p>
     </div>
-    <form asp-action="RunEtl" method="post" class="d-flex flex-wrap gap-2">
+    <div class="cs-page-actions">
         <partial name="Components/_PdfButton" model='"/reportes/indicadores"' />
-        <a class="btn btn-outline-primary" asp-controller="Ingestion" asp-action="Index"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Ingesta CSV</a>
-        <input type="hidden" name="returnTo" value="indicators" />
-        <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Sincronizar DW</button>
-    </form>
+        <partial name="Components/_ImportButton" model="importModal" />
+        <form asp-action="RunEtl" method="post">
+            <input type="hidden" name="returnTo" value="indicators" />
+            <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Sincronizar DW</button>
+        </form>
+    </div>
 </div>
 
 <div class="row g-3" data-indicators>
@@ -21,8 +24,9 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Tasa de aprobación por módulo</h2>
-                    <p class="cs-card-subtitle">Porcentaje de inscripciones aprobadas, de menor a mayor.</p>
+                    <p class="cs-card-subtitle">Inscripciones aprobadas sobre el total, de menor a mayor</p>
                 </div>
+                <partial name="Components/_ExportButton" model='"/reportes/indicadores/aprobacion"' />
             </div>
             <div id="approvalChartWrap"><div style="position:relative"><canvas id="approvalChart" aria-label="Tasa de aprobación por módulo" role="img"></canvas></div></div>
             <details class="mt-3">
@@ -38,6 +42,7 @@
                     <h2 class="cs-card-title">Evolución del promedio por cohorte</h2>
                     <p class="cs-card-subtitle">Promedio de nota final por ciclo académico, sin retiros</p>
                 </div>
+                <partial name="Components/_ExportButton" model='"/reportes/indicadores/cohortes"' />
             </div>
             <div id="cohortChartWrap"><div style="position:relative;height:300px"><canvas id="cohortChart" aria-label="Promedio por cohorte" role="img"></canvas></div></div>
             <details class="mt-3">
@@ -51,10 +56,11 @@
                     <h2 class="cs-card-title">Actividad por módulo · MongoDB</h2>
                     <p class="cs-card-subtitle">Agregación $group sobre los eventos del aula virtual · top 10</p>
                 </div>
+                <partial name="Components/_ExportButton" model='"/reportes/indicadores/actividad"' />
             </div>
             <div id="activityWrap" class="cs-table-wrap">
                 <table class="table cs-table">
-                    <thead><tr><th>Módulo</th><th class="text-end">Eventos</th><th class="text-end">Minutos</th><th class="text-end">Prom. min</th></tr></thead>
+                    <thead><tr><th>Módulo</th><th class="text-end">Eventos</th><th class="text-end d-none d-sm-table-cell">Minutos</th><th class="text-end">Promedio</th></tr></thead>
                     <tbody id="activityBody"><tr><td colspan="4" class="text-muted">Cargando…</td></tr></tbody>
                 </table>
             </div>
@@ -67,10 +73,11 @@
                     <h2 class="cs-card-title">Módulos cuello de botella</h2>
                     <p class="cs-card-subtitle">Reprobación alta combinada con muchos dependientes en el grafo · índice = tasa de reprobación × dependientes</p>
                 </div>
+                <partial name="Components/_ExportButton" model='"/reportes/indicadores/cuellos-botella"' />
             </div>
             <div id="bottleneckWrap" class="cs-table-wrap">
                 <table class="table cs-table">
-                    <thead><tr><th>#</th><th>Módulo</th><th class="text-end">Dependientes</th><th class="text-end">Reprobación</th><th class="text-end">Registros</th><th>Índice</th></tr></thead>
+                    <thead><tr><th class="d-none d-sm-table-cell">#</th><th>Módulo</th><th class="text-end d-none d-sm-table-cell">Bloquea</th><th class="text-end">Reprobación</th><th class="text-end d-none d-md-table-cell">Registros</th><th>Índice</th></tr></thead>
                     <tbody id="bottleneckBody"><tr><td colspan="6" class="text-muted">Cargando…</td></tr></tbody>
                 </table>
             </div>
@@ -78,8 +85,11 @@
     </div>
 </div>
 
+<partial name="Components/_ImportModal" model="importModal" />
+
 @section Scripts {
     <script src="~/lib/chartjs/chart.umd.min.js"></script>
     <script src="~/js/charts.js" asp-append-version="true"></script>
     <script src="~/js/pages/indicators.js" asp-append-version="true"></script>
+    <script src="~/js/components/import-modal.js" asp-append-version="true"></script>
 }

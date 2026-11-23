@@ -4,8 +4,18 @@ namespace SIRAR.Core.Models;
 
 public sealed record ReportMeta(string Title, string Subtitle, DateTime GeneratedAt, string GeneratedBy);
 
+public enum IndicatorSection
+{
+    All,
+    Approval,
+    Cohorts,
+    Bottlenecks,
+    Activity
+}
+
 public sealed record IndicatorsReport(
     ReportMeta Meta,
+    IndicatorSection Section,
     DashboardKpis Kpis,
     ApprovalRateRow[] ApprovalRates,
     CohortAverageRow[] CohortAverages,

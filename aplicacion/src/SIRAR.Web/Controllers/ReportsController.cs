@@ -12,10 +12,24 @@ namespace SIRAR.Web.Controllers;
 [Authorize]
 public sealed class ReportsController(ReportService reportService) : AppController
 {
-    [HttpGet("indicadores")]
+    [HttpGet("indicadores/{seccion?}")]
     [Authorize(Policy = Policies.Staff)]
-    public async Task<IActionResult> Indicators(CancellationToken cancellationToken) =>
-        Pdf(await reportService.IndicatorsAsync(User.GetDisplayName(), cancellationToken));
+    public async Task<IActionResult> Indicators(string? seccion, CancellationToken cancellationToken)
+    {
+        IndicatorSection? section = seccion?.ToLowerInvariant() switch
+        {
+            null or "" => IndicatorSection.All,
+            "aprobacion" => IndicatorSection.Approval,
+            "cohortes" => IndicatorSection.Cohorts,
+            "cuellos-botella" => IndicatorSection.Bottlenecks,
+            "actividad" => IndicatorSection.Activity,
+            _ => null
+        };
+
+        return section is null
+            ? NotFound()
+            : Pdf(await reportService.IndicatorsAsync(User.GetDisplayName(), section.Value, cancellationToken));
+    }
 
     [HttpGet("alertas")]
     [Authorize(Policy = Policies.Staff)]
