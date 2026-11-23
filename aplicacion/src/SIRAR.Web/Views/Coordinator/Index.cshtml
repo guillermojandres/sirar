@@ -52,7 +52,7 @@
             {
                 <div class="cs-table-wrap">
                     <table class="table cs-table table-hover">
-                        <thead><tr><th>#</th><th>Estudiante</th><th>Cohorte</th><th>Reglas</th><th>Riesgo</th></tr></thead>
+                        <thead><tr><th>#</th><th>Estudiante</th><th class="d-none d-sm-table-cell">Cohorte</th><th class="d-none d-md-table-cell">Reglas</th><th>Riesgo</th></tr></thead>
                         <tbody>
                             @for (var i = 0; i < Math.Min(12, Model.Ranking.Length); i++)
                             {
@@ -63,8 +63,8 @@
                                         <a class="fw-semibold text-decoration-none" asp-action="StudentDetail" asp-route-carnet="@risk.Carnet">@risk.FullName</a>
                                         <div class="small text-muted font-mono">@risk.Carnet</div>
                                     </td>
-                                    <td class="tabular">@risk.Cohort</td>
-                                    <td><partial name="Components/_RuleChips" model='string.Join(",", risk.Rules)' /></td>
+                                    <td class="tabular d-none d-sm-table-cell">@risk.Cohort</td>
+                                    <td class="d-none d-md-table-cell"><partial name="Components/_RuleChips" model='string.Join(",", risk.Rules)' /></td>
                                     <td><partial name="Components/_RiskBadge" model="risk.RiskLevel" /></td>
                                 </tr>
                             }

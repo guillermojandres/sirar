@@ -68,7 +68,7 @@
             {
                 <div class="cs-table-wrap" style="max-height:420px">
                     <table class="table cs-table table-hover">
-                        <thead><tr><th>Posición</th><th>Estudiante</th><th>Reglas</th><th>Riesgo</th></tr></thead>
+                        <thead><tr><th>#</th><th>Estudiante</th><th class="d-none d-md-table-cell">Reglas</th><th>Riesgo</th></tr></thead>
                         <tbody>
                             @for (var i = 1; i < Model.Queue.Length; i++)
                             {
@@ -76,7 +76,7 @@
                                 <tr>
                                     <td class="queue-position">@(i + 1)</td>
                                     <td><a class="text-decoration-none fw-semibold" asp-action="StudentDetail" asp-route-carnet="@alert.Carnet">@alert.StudentName</a><div class="small text-muted font-mono">@alert.Carnet</div></td>
-                                    <td><partial name="Components/_RuleChips" model="alert.AlertType" /></td>
+                                    <td class="d-none d-md-table-cell"><partial name="Components/_RuleChips" model="alert.AlertType" /></td>
                                     <td><partial name="Components/_RiskBadge" model="alert.RiskLevel" /></td>
                                 </tr>
                             }
@@ -97,13 +97,13 @@
             {
                 <div class="cs-table-wrap">
                     <table class="table cs-table">
-                        <thead><tr><th>Estudiante</th><th>Atendida</th><th>Observación</th></tr></thead>
+                        <thead><tr><th>Estudiante</th><th class="d-none d-sm-table-cell">Atendida</th><th>Observación</th></tr></thead>
                         <tbody>
                             @foreach (var alert in Model.Attended)
                             {
                                 <tr>
                                     <td>@alert.StudentName<div class="small text-muted font-mono">@alert.Carnet</div></td>
-                                    <td class="small text-nowrap">@UiText.Date(alert.AttendedAt)</td>
+                                    <td class="small text-nowrap d-none d-sm-table-cell">@UiText.Date(alert.AttendedAt)</td>
                                     <td class="small text-muted">@(alert.Notes ?? "—")</td>
                                 </tr>
                             }

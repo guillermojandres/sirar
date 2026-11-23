@@ -96,9 +96,9 @@
                         @foreach (var edge in Model.Edges.OrderBy(e => e.To))
                         {
                             <tr>
-                                <td><span class="font-mono">@edge.From</span> <span class="text-muted small">@names.GetValueOrDefault(edge.From)</span></td>
+                                <td><span class="font-mono">@edge.From</span> <span class="text-muted small d-none d-md-inline">@names.GetValueOrDefault(edge.From)</span></td>
                                 <td class="text-muted"><i class="bi bi-arrow-right" aria-hidden="true"></i></td>
-                                <td><span class="font-mono">@edge.To</span> <span class="text-muted small">@names.GetValueOrDefault(edge.To)</span></td>
+                                <td><span class="font-mono">@edge.To</span> <span class="text-muted small d-none d-md-inline">@names.GetValueOrDefault(edge.To)</span></td>
                                 <td class="text-end">
                                     <form asp-action="RemovePrerequisite" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar @edge.From → @edge.To?');">
                                         <input type="hidden" name="module" value="@edge.To" />
