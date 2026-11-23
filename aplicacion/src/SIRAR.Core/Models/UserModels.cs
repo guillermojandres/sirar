@@ -7,7 +7,8 @@ public sealed record UserListItem(
     int? StudentId,
     string? Carnet,
     string DisplayName,
-    int? Cohort);
+    int? Cohort,
+    bool MustChangePassword);
 
 public sealed record UserQuery(string? Search, string? Role, int Page, int PageSize);
 

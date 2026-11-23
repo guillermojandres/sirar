@@ -17,6 +17,9 @@ public sealed partial class UserService(
     public const int MinPasswordLength = 8;
     public static readonly string[] AssignableRoles = [Roles.Administrator, Roles.Coordinator, Roles.Student];
 
+    // student temporary password
+    public static string TemporaryPassword(string carnet) => carnet;
+
     public Task<UserPage> SearchAsync(string? search, string? role, int page, CancellationToken cancellationToken = default)
     {
         var normalizedRole = string.IsNullOrWhiteSpace(role) ? null : role.Trim().ToUpperInvariant();
@@ -37,9 +40,15 @@ public sealed partial class UserService(
 
     public async Task<UserListItem> CreateAsync(UserInput input, CancellationToken cancellationToken = default)
     {
-        var username = NormalizeUsername(input.Username);
         var role = NormalizeRole(input.Role);
-        ValidatePassword(input.Password, required: true);
+        var student = await ResolveStudentAsync(role, input.Carnet, null, cancellationToken);
+        var username = student?.Carnet ?? NormalizeUsername(input.Username);
+        var password = student is null ? input.Password : TemporaryPassword(student.Carnet);
+        if (student is null)
+        {
+            ValidatePassword(password, required: true);
+        }
+
         if (await userRepository.UsernameExistsAsync(username, null, cancellationToken))
         {
             throw new ConflictException($"El usuario {username} ya existe.");
@@ -49,8 +58,9 @@ public sealed partial class UserService(
         {
             Username = username,
             Role = role,
-            StudentId = await ResolveStudentAsync(role, input.Carnet, null, cancellationToken),
-            PasswordHash = passwordVerifier.Hash(input.Password!)
+            StudentId = student?.Id,
+            PasswordHash = passwordVerifier.Hash(password!),
+            MustChangePassword = true
         };
         var id = await userRepository.AddAsync(user, cancellationToken);
         return await GetAsync(id, cancellationToken);
@@ -59,9 +69,9 @@ public sealed partial class UserService(
     public async Task<UserListItem> UpdateAsync(int id, UserInput input, int? currentUserId, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken) ?? throw new NotFoundException($"El usuario {id} no existe.");
-        var username = NormalizeUsername(input.Username);
         var role = NormalizeRole(input.Role);
-        ValidatePassword(input.Password, required: false);
+        var student = await ResolveStudentAsync(role, input.Carnet, id, cancellationToken);
+        var username = student?.Carnet ?? NormalizeUsername(input.Username);
 
         if (await userRepository.UsernameExistsAsync(username, id, cancellationToken))
         {
@@ -76,22 +86,51 @@ public sealed partial class UserService(
 
         user.Username = username;
         user.Role = role;
-        user.StudentId = await ResolveStudentAsync(role, input.Carnet, id, cancellationToken);
-        if (!string.IsNullOrEmpty(input.Password))
-        {
-            user.PasswordHash = passwordVerifier.Hash(input.Password);
-        }
-
+        user.StudentId = student?.Id;
         await userRepository.UpdateAsync(user, cancellationToken);
         return await GetAsync(id, cancellationToken);
     }
 
+    // admin reset is temporary
     public async Task ResetPasswordAsync(int id, string? password, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken) ?? throw new NotFoundException($"El usuario {id} no existe.");
-        ValidatePassword(password, required: true);
+        var item = await GetAsync(id, cancellationToken);
+        if (item.Carnet is not null)
+        {
+            password = TemporaryPassword(item.Carnet);
+        }
+        else
+        {
+            ValidatePassword(password, required: true);
+        }
+
         user.PasswordHash = passwordVerifier.Hash(password!);
+        user.MustChangePassword = true;
         await userRepository.UpdateAsync(user, cancellationToken);
+    }
+
+    public async Task<UserAccount> ChangePasswordAsync(int id, string? current, string? next, string? confirmation, CancellationToken cancellationToken = default)
+    {
+        var user = await userRepository.GetByIdAsync(id, cancellationToken) ?? throw new NotFoundException($"El usuario {id} no existe.");
+        if (string.IsNullOrEmpty(current) || !passwordVerifier.Verify(user.PasswordHash, current))
+        {
+            throw new BusinessRuleException("La contraseña actual no es correcta.");
+        }
+
+        ValidatePassword(next, required: true);
+        if (next != confirmation) throw new BusinessRuleException("La confirmación no coincide con la nueva contraseña.");
+        if (next == current) throw new BusinessRuleException("La nueva contraseña debe ser distinta de la actual.");
+        if (next!.Contains(user.Username, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new BusinessRuleException("La contraseña no puede contener el usuario o el carnet.");
+        }
+
+        user.PasswordHash = passwordVerifier.Hash(next);
+        user.MustChangePassword = false;
+        await userRepository.UpdateAsync(user, cancellationToken);
+        return await userRepository.GetByUsernameAsync(user.Username, cancellationToken)
+            ?? throw new NotFoundException($"El usuario {id} no existe.");
     }
 
     public async Task DeleteAsync(int id, int? currentUserId, CancellationToken cancellationToken = default)
@@ -114,7 +153,11 @@ public sealed partial class UserService(
     {
         if (string.IsNullOrEmpty(password)) return required ? "La contraseña es obligatoria." : null;
         if (password.Length < MinPasswordLength) return $"La contraseña requiere al menos {MinPasswordLength} caracteres.";
-        if (!LetterPattern().IsMatch(password) || !DigitPattern().IsMatch(password)) return "La contraseña debe combinar letras y números.";
+        if (!LetterPattern().IsMatch(password) || !DigitPattern().IsMatch(password) || !SymbolPattern().IsMatch(password))
+        {
+            return "La contraseña debe combinar letras, números y símbolos.";
+        }
+
         return null;
     }
 
@@ -147,7 +190,7 @@ public sealed partial class UserService(
     }
 
     // free carnet required
-    private async Task<int?> ResolveStudentAsync(string role, string? carnet, int? userId, CancellationToken cancellationToken)
+    private async Task<Student?> ResolveStudentAsync(string role, string? carnet, int? userId, CancellationToken cancellationToken)
     {
         if (role != Roles.Student)
         {
@@ -166,7 +209,7 @@ public sealed partial class UserService(
             throw new ConflictException($"El carnet {student.Carnet} ya tiene un usuario asignado.");
         }
 
-        return student.Id;
+        return student;
     }
 
     private async Task EnsureNotLastAdministratorAsync(CancellationToken cancellationToken)
@@ -185,4 +228,7 @@ public sealed partial class UserService(
 
     [GeneratedRegex(@"\d")]
     private static partial Regex DigitPattern();
+
+    [GeneratedRegex(@"[^\p{L}\d\s]")]
+    private static partial Regex SymbolPattern();
 }

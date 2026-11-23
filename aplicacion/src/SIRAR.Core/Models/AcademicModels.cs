@@ -57,6 +57,6 @@ public sealed record SimulationResult(
 
 public sealed record StudentSummary(int Id, string Carnet, string FullName, int Cohort);
 
-public sealed record UserAccount(int Id, string Username, string PasswordHash, string Role, int? StudentId, string? Carnet, string DisplayName);
+public sealed record UserAccount(int Id, string Username, string PasswordHash, string Role, int? StudentId, string? Carnet, string DisplayName, bool MustChangePassword = false);
 
 public sealed record ModulePrerequisites(string Code, string Name, string[] Direct, string[] FullChain, string[] Dependents);

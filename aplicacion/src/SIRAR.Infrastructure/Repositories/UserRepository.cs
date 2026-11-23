@@ -19,6 +19,7 @@ public sealed class UserRepository(SirarDbContext db) : IUserRepository
         public string? FirstName { get; init; }
         public string? LastName { get; init; }
         public int? Cohort { get; init; }
+        public bool MustChangePassword { get; init; }
     }
 
     public Task<UserAccount?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default) =>
@@ -33,7 +34,8 @@ public sealed class UserRepository(SirarDbContext db) : IUserRepository
              u.Role,
              u.StudentId,
              s != null ? s.Carnet : null,
-             s != null ? s.FirstName + " " + s.LastName : u.Username))
+             s != null ? s.FirstName + " " + s.LastName : u.Username,
+             u.MustChangePassword))
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
@@ -128,7 +130,8 @@ public sealed class UserRepository(SirarDbContext db) : IUserRepository
             Carnet = s != null ? s.Carnet : null,
             FirstName = s != null ? s.FirstName : null,
             LastName = s != null ? s.LastName : null,
-            Cohort = s != null ? (int?)s.Cohort : null
+            Cohort = s != null ? (int?)s.Cohort : null,
+            MustChangePassword = u.MustChangePassword
         };
 
     private static UserListItem ToItem(UserRow row) => new(
@@ -138,5 +141,6 @@ public sealed class UserRepository(SirarDbContext db) : IUserRepository
         row.StudentId,
         row.Carnet,
         row.FirstName is null ? row.Username : $"{row.FirstName} {row.LastName}",
-        row.Cohort);
+        row.Cohort,
+        row.MustChangePassword);
 }

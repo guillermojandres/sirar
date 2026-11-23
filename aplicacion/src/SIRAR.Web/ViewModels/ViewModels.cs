@@ -11,6 +11,8 @@ public sealed record StatCardModel(string Label, string Value, string Icon, stri
 
 public sealed record EmptyStateModel(string Title, string Message, string Icon = "bi-inbox");
 
+public sealed record PasswordFieldModel(string Id, string Name, string Label, bool ShowRules = true, string Autocomplete = "new-password", string CssClass = "");
+
 public sealed class LoginViewModel
 {
     [Required(ErrorMessage = "Ingrese su usuario.")]
@@ -21,6 +23,23 @@ public sealed class LoginViewModel
     public string Password { get; set; } = string.Empty;
 
     public string? ReturnUrl { get; set; }
+}
+
+public sealed class ChangePasswordViewModel
+{
+    [Required(ErrorMessage = "Ingrese su contraseña actual.")]
+    [DataType(DataType.Password)]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Ingrese la nueva contraseña.")]
+    [DataType(DataType.Password)]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Confirme la nueva contraseña.")]
+    [DataType(DataType.Password)]
+    public string ConfirmPassword { get; set; } = string.Empty;
+
+    public bool Required { get; set; }
 }
 
 public sealed record StudentDashboardViewModel(StudentProgress Progress, AlertView[] Alerts, string RiskLevel);

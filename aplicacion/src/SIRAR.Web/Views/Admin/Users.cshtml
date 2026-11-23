@@ -76,7 +76,7 @@
                     @foreach (var user in results.Items)
                     {
                         var isSelf = user.Id == Model.CurrentUserId;
-                        var payload = JsonSerializer.Serialize(new { user.Id, user.Username, user.Role, user.Carnet, user.DisplayName }, jsonOptions);
+                        var payload = JsonSerializer.Serialize(new { user.Id, user.Username, user.Role, user.Carnet, user.DisplayName, user.MustChangePassword }, jsonOptions);
                         <tr data-user="@payload">
                             <td>
                                 <div class="cs-user">
@@ -87,6 +87,10 @@
                                             @if (isSelf)
                                             {
                                                 <span class="cs-chip rule-chip ms-1">Tú</span>
+                                            }
+                                            @if (user.MustChangePassword)
+                                            {
+                                                <span class="cs-chip risk-medium ms-1" title="Contraseña temporal"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Temporal</span>
                                             }
                                         </div>
                                         <div class="small text-muted text-truncate">@user.DisplayName</div>
@@ -137,7 +141,7 @@
             </div>
             <div class="modal-body">
                 <div data-user-form-error hidden></div>
-                <div class="mb-3">
+                <div class="mb-3" data-user-username>
                     <label class="form-label" for="user-username">Usuario</label>
                     <input id="user-username" name="usuario" class="form-control" maxlength="50" autocomplete="off" required />
                 </div>
@@ -155,17 +159,12 @@
                     <label class="form-label" for="user-carnet">Carnet</label>
                     <input id="user-carnet" name="carnet" class="form-control font-mono" maxlength="10" autocomplete="off" />
                 </div>
-                <div>
-                    <label class="form-label" for="user-password" data-user-password-label>Contraseña</label>
-                    <div class="cs-password">
-                        <input id="user-password" name="contrasena" type="password" class="form-control" autocomplete="new-password" />
-                        <button type="button" class="btn btn-ghost btn-icon" data-password-toggle aria-label="Mostrar contraseña"><i class="bi bi-eye" aria-hidden="true"></i></button>
-                    </div>
-                    <div class="cs-password-rules" data-password-rules>
-                        <span class="cs-chip rule-chip" data-rule="length"><i class="bi bi-circle" aria-hidden="true"></i>8 caracteres</span>
-                        <span class="cs-chip rule-chip" data-rule="letter"><i class="bi bi-circle" aria-hidden="true"></i>Letras</span>
-                        <span class="cs-chip rule-chip" data-rule="digit"><i class="bi bi-circle" aria-hidden="true"></i>Números</span>
-                    </div>
+                <div data-user-password>
+                    <partial name="Components/_PasswordField" model='new PasswordFieldModel("user-password", "contrasena", "Contraseña temporal")' />
+                </div>
+                <div class="cs-alert cs-alert-info mb-0" data-user-temporary hidden>
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                    <div>Contraseña temporal · carnet del estudiante</div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -189,15 +188,12 @@
             </div>
             <div class="modal-body">
                 <div data-password-error hidden></div>
-                <label class="form-label" for="reset-password">Nueva contraseña</label>
-                <div class="cs-password">
-                    <input id="reset-password" name="contrasena" type="password" class="form-control" autocomplete="new-password" required />
-                    <button type="button" class="btn btn-ghost btn-icon" data-password-toggle aria-label="Mostrar contraseña"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                <div data-reset-input>
+                    <partial name="Components/_PasswordField" model='new PasswordFieldModel("reset-password", "contrasena", "Contraseña temporal")' />
                 </div>
-                <div class="cs-password-rules" data-password-rules>
-                    <span class="cs-chip rule-chip" data-rule="length"><i class="bi bi-circle" aria-hidden="true"></i>8 caracteres</span>
-                    <span class="cs-chip rule-chip" data-rule="letter"><i class="bi bi-circle" aria-hidden="true"></i>Letras</span>
-                    <span class="cs-chip rule-chip" data-rule="digit"><i class="bi bi-circle" aria-hidden="true"></i>Números</span>
+                <div class="cs-alert cs-alert-info mb-0" data-reset-student hidden>
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                    <div>Contraseña temporal · <span class="font-mono" data-reset-carnet></span></div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -226,5 +222,6 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/components/password-field.js" asp-append-version="true"></script>
     <script src="~/js/pages/users.js" asp-append-version="true"></script>
 }

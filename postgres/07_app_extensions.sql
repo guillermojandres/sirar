@@ -16,6 +16,8 @@ INSERT INTO parametro_sistema (clave, valor, descripcion) VALUES
     ('RIESGO_ALTO_REGLAS', 2, 'Criterios activos para riesgo alto')
 ON CONFLICT (clave) DO UPDATE SET descripcion = EXCLUDED.descripcion;
 
+ALTER TABLE usuario ADD COLUMN IF NOT EXISTS debe_cambiar_contrasena BOOLEAN NOT NULL DEFAULT FALSE;
+
 ALTER TABLE alerta ADD COLUMN IF NOT EXISTS detalle TEXT;
 ALTER TABLE alerta ADD COLUMN IF NOT EXISTS reglas_activas INT;
 ALTER TABLE alerta ADD COLUMN IF NOT EXISTS fecha_atencion TIMESTAMP;

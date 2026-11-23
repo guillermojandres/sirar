@@ -8,7 +8,7 @@ namespace SIRAR.Web.Controllers.Api;
 
 public sealed record UserRequest(string Usuario, string Rol, string? Carnet, string? Contrasena);
 
-public sealed record PasswordRequest(string Contrasena);
+public sealed record PasswordRequest(string? Contrasena);
 
 [Route("api/usuarios")]
 [Authorize(Policy = Policies.Admin)]

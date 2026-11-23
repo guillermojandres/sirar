@@ -26,40 +26,15 @@
         button.classList.toggle('is-busy', isBusy);
     };
 
-    // live password policy feedback
-    const bindRules = (scope) => {
-        const input = scope.querySelector('input[type=password], input[name=contrasena]');
-        const rules = scope.querySelector('[data-password-rules]');
-        const checks = { length: (v) => v.length >= 8, letter: (v) => /\p{L}/u.test(v), digit: (v) => /\d/.test(v) };
-        const render = () => {
-            Object.entries(checks).forEach(([key, check]) => {
-                const chip = rules.querySelector(`[data-rule="${key}"]`);
-                const ok = check(input.value);
-                chip.classList.toggle('is-met', ok);
-                chip.querySelector('i').className = `bi ${ok ? 'bi-check-circle-fill' : 'bi-circle'}`;
-            });
-        };
-        input.addEventListener('input', render);
-        return render;
+    // fields by role
+    const syncRole = () => {
+        const isStudent = form.querySelector('input[name=rol]:checked')?.value === studentRole;
+        formModalEl.querySelector('[data-user-carnet]').hidden = !isStudent;
+        formModalEl.querySelector('[data-user-username]').hidden = isStudent;
+        formModalEl.querySelector('[data-user-password]').hidden = isStudent || editing !== null;
+        formModalEl.querySelector('[data-user-temporary]').hidden = !isStudent || editing !== null;
     };
-
-    const renderFormRules = bindRules(form);
-    const renderResetRules = bindRules(passwordForm);
-
-    document.querySelectorAll('[data-password-toggle]').forEach((button) =>
-        button.addEventListener('click', () => {
-            const input = button.parentElement.querySelector('input');
-            const visible = input.type === 'text';
-            input.type = visible ? 'password' : 'text';
-            button.querySelector('i').className = `bi ${visible ? 'bi-eye' : 'bi-eye-slash'}`;
-            button.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
-        }));
-
-    const syncCarnet = () => {
-        const role = form.querySelector('input[name=rol]:checked')?.value;
-        formModalEl.querySelector('[data-user-carnet]').hidden = role !== studentRole;
-    };
-    form.querySelectorAll('input[name=rol]').forEach((radio) => radio.addEventListener('change', syncCarnet));
+    form.querySelectorAll('input[name=rol]').forEach((radio) => radio.addEventListener('change', syncRole));
 
     const openForm = (user) => {
         editing = user;
@@ -67,14 +42,26 @@
         showError(formModalEl.querySelector('[data-user-form-error]'), '');
         formModalEl.querySelector('[data-user-form-title]').textContent = user ? 'Editar usuario' : 'Nuevo usuario';
         formModalEl.querySelector('[data-user-form-subtitle]').textContent = user ? user.displayName : 'Cuenta de acceso';
-        formModalEl.querySelector('[data-user-password-label]').textContent = user ? 'Nueva contraseña' : 'Contraseña';
         form.usuario.value = user?.username ?? '';
         form.carnet.value = user?.carnet ?? '';
         const role = form.querySelector(`input[name=rol][value="${user?.role ?? 'COORDINADOR'}"]`);
         if (role) role.checked = true;
-        syncCarnet();
-        renderFormRules();
+        syncRole();
+        window.sirarPassword.refresh(form);
         formModal.show();
+    };
+
+    const openReset = (user) => {
+        target = user;
+        passwordForm.reset();
+        showError(passwordModalEl.querySelector('[data-password-error]'), '');
+        const isStudent = Boolean(user.carnet);
+        passwordModalEl.querySelector('[data-reset-input]').hidden = isStudent;
+        passwordModalEl.querySelector('[data-reset-student]').hidden = !isStudent;
+        passwordModalEl.querySelector('[data-reset-carnet]').textContent = user.carnet ?? '';
+        passwordModalEl.querySelector('[data-password-subtitle]').textContent = `${user.username} · ${user.displayName}`;
+        window.sirarPassword.refresh(passwordForm);
+        passwordModal.show();
     };
 
     const userFromRow = (button) => JSON.parse(button.closest('tr').dataset.user);
@@ -86,14 +73,7 @@
         const password = event.target.closest('[data-user-password]');
         const remove = event.target.closest('[data-user-delete]');
         if (edit) openForm(userFromRow(edit));
-        if (password) {
-            target = userFromRow(password);
-            passwordForm.reset();
-            renderResetRules();
-            showError(passwordModalEl.querySelector('[data-password-error]'), '');
-            passwordModalEl.querySelector('[data-password-subtitle]').textContent = `${target.username} · ${target.displayName}`;
-            passwordModal.show();
-        }
+        if (password) openReset(userFromRow(password));
         if (remove) {
             target = userFromRow(remove);
             showError(deleteModalEl.querySelector('[data-delete-error]'), '');
@@ -102,24 +82,29 @@
         }
     });
 
-    formModalEl.addEventListener('shown.bs.modal', () => form.usuario.focus());
+    formModalEl.addEventListener('shown.bs.modal', () => {
+        const first = formModalEl.querySelector('[data-user-username]').hidden ? form.carnet : form.usuario;
+        first.focus();
+    });
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const submit = form.querySelector('[data-user-form-submit]');
         const role = form.querySelector('input[name=rol]:checked')?.value ?? '';
+        const isStudent = role === studentRole;
         const payload = {
-            usuario: form.usuario.value.trim(),
+            usuario: isStudent ? form.carnet.value.trim() : form.usuario.value.trim(),
             rol: role,
-            carnet: role === studentRole ? form.carnet.value.trim() : null,
-            contrasena: form.contrasena.value || null
+            carnet: isStudent ? form.carnet.value.trim() : null,
+            contrasena: isStudent || editing ? null : form.contrasena.value || null
         };
 
         busy(submit, true);
         try {
-            if (editing) await api.put(`/api/usuarios/${editing.id}`, payload);
-            else await api.post('/api/usuarios', payload);
-            window.sirarFlash.set(editing ? `Usuario ${payload.usuario} actualizado.` : `Usuario ${payload.usuario} creado.`);
+            const saved = editing
+                ? await api.put(`/api/usuarios/${editing.id}`, payload)
+                : await api.post('/api/usuarios', payload);
+            window.sirarFlash.set(editing ? `Usuario ${saved.username} actualizado.` : `Usuario ${saved.username} creado con contraseña temporal.`);
             window.location.reload();
         } catch (exception) {
             showError(formModalEl.querySelector('[data-user-form-error]'), exception.message);
@@ -132,12 +117,11 @@
         const submit = passwordForm.querySelector('[type=submit]');
         busy(submit, true);
         try {
-            await api.put(`/api/usuarios/${target.id}/contrasena`, { contrasena: passwordForm.contrasena.value });
-            passwordModal.hide();
-            window.sirarFlash.show(`Contraseña de ${target.username} actualizada.`);
+            await api.put(`/api/usuarios/${target.id}/contrasena`, { contrasena: target.carnet ? null : passwordForm.contrasena.value });
+            window.sirarFlash.set(`Contraseña temporal asignada a ${target.username}.`);
+            window.location.reload();
         } catch (exception) {
             showError(passwordModalEl.querySelector('[data-password-error]'), exception.message);
-        } finally {
             busy(submit, false);
         }
     });

@@ -112,6 +112,13 @@ public class ApiIntegrationTests : IClassFixture<ApiIntegrationTests.SirarFactor
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
     }
 
+    [Fact]
+    public async Task Temporary_password_account_gets_no_token()
+    {
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/auth/token", new { usuario = "temporal", contrasena = "x" });
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     private sealed class FakeUsers : IUserRepository
     {
         public Task<UserAccount?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default) =>
@@ -119,6 +126,7 @@ public class ApiIntegrationTests : IClassFixture<ApiIntegrationTests.SirarFactor
             {
                 "admin" => new UserAccount(1, "admin", "hash", Roles.Administrator, null, null, "Admin"),
                 "240001" => new UserAccount(2, "240001", "hash", Roles.Student, 1, "240001", "Ana López"),
+                "temporal" => new UserAccount(3, "temporal", "hash", Roles.Student, 1, "240001", "Ana López", MustChangePassword: true),
                 _ => null
             });
 

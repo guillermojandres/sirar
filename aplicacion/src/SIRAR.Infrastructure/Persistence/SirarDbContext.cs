@@ -114,6 +114,7 @@ public sealed class SirarDbContext(DbContextOptions<SirarDbContext> options) : D
             entity.Property(e => e.Username).HasColumnName("username");
             entity.Property(e => e.PasswordHash).HasColumnName("password_hash");
             entity.Property(e => e.Role).HasColumnName("rol");
+            entity.Property(e => e.MustChangePassword).HasColumnName("debe_cambiar_contrasena");
         });
 
         modelBuilder.Entity<Alert>(entity =>

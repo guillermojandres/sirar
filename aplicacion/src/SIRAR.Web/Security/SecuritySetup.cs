@@ -21,6 +21,7 @@ public static class SirarClaims
 {
     public const string Carnet = "carnet";
     public const string DisplayName = "display_name";
+    public const string MustChangePassword = "must_change_password";
 }
 
 public static class Policies
@@ -115,6 +116,11 @@ public static class SecuritySetup
             claims.Add(new Claim(SirarClaims.Carnet, account.Carnet));
         }
 
+        if (account.MustChangePassword)
+        {
+            claims.Add(new Claim(SirarClaims.MustChangePassword, "true"));
+        }
+
         return new ClaimsPrincipal(new ClaimsIdentity(claims, scheme, ClaimTypes.Name, ClaimTypes.Role));
     }
 
@@ -152,6 +158,8 @@ public static class ClaimsPrincipalExtensions
 
     public static string GetDisplayName(this ClaimsPrincipal user) =>
         user.FindFirstValue(SirarClaims.DisplayName) ?? user.Identity?.Name ?? string.Empty;
+
+    public static bool MustChangePassword(this ClaimsPrincipal user) => user.HasClaim(SirarClaims.MustChangePassword, "true");
 
     public static bool IsStaff(this ClaimsPrincipal user) =>
         user.IsInRole(Roles.Coordinator) || user.IsInRole(Roles.Administrator);

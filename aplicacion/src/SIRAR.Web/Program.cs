@@ -5,6 +5,7 @@ using Microsoft.OpenApi;
 using SIRAR.Core.Abstractions;
 using SIRAR.Infrastructure;
 using SIRAR.Infrastructure.Seeding;
+using SIRAR.Web.Filters;
 using SIRAR.Web.Infrastructure;
 using SIRAR.Web.Security;
 
@@ -14,7 +15,7 @@ builder.Services.AddSirarInfrastructure(builder.Configuration);
 builder.Services.AddSirarSecurity(builder.Configuration);
 
 builder.Services
-    .AddControllersWithViews()
+    .AddControllersWithViews(options => options.Filters.Add<PasswordChangeFilter>())
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();

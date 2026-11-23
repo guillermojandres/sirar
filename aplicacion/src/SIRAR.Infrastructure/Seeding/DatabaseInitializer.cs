@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SIRAR.Core.Entities;
 using SIRAR.Core.Enums;
+using SIRAR.Core.Services;
 using SIRAR.Infrastructure.Persistence;
 using SIRAR.Infrastructure.Security;
 
@@ -42,45 +43,52 @@ public sealed class DatabaseInitializer(SirarDbContext db, SeedOptions options, 
         logger.LogInformation("App extensions applied");
     }
 
-    // demo accounts
+    // create only, never reset
     private async Task EnsureDemoUsersAsync(CancellationToken cancellationToken)
     {
-        var hash = PasswordVerifier.HashPassword(options.DemoPassword);
-        var verifier = new PasswordVerifier();
+        var staffHash = PasswordVerifier.HashPassword(options.DemoPassword);
         var staff = new[] { ("admin", Roles.Administrator), ("coordinador", Roles.Coordinator) };
-
         foreach (var (username, role) in staff)
         {
-            var user = await db.Users.FirstOrDefaultAsync(u => u.Username == username, cancellationToken);
-            if (user is null)
+            if (!await db.Users.AnyAsync(u => u.Username == username, cancellationToken))
             {
-                db.Users.Add(new User { Username = username, Role = role, PasswordHash = hash });
-            }
-            else if (!verifier.Verify(user.PasswordHash, options.DemoPassword))
-            {
-                user.PasswordHash = hash;
+                db.Users.Add(new User { Username = username, Role = role, PasswordHash = staffHash });
             }
         }
 
         var studentsWithUser = db.Users.Where(u => u.StudentId != null).Select(u => u.StudentId!.Value);
-        var missing = await db.Students
-            .Where(s => !studentsWithUser.Contains(s.Id))
-            .Select(s => new { s.Id, s.Carnet })
-            .ToListAsync(cancellationToken);
         var takenUsernames = await db.Users.Select(u => u.Username).ToListAsync(cancellationToken);
-
-        foreach (var student in missing.Where(s => !takenUsernames.Contains(s.Carnet)))
+        var missing = (await db.Students
+                .Where(s => !studentsWithUser.Contains(s.Id))
+                .Select(s => new { s.Id, s.Carnet })
+                .ToListAsync(cancellationToken))
+            .Where(s => !takenUsernames.Contains(s.Carnet))
+            .ToArray();
+        var hashes = new string[missing.Length];
+        Parallel.For(0, missing.Length, i => hashes[i] = PasswordVerifier.HashPassword(UserService.TemporaryPassword(missing[i].Carnet)));
+        for (var i = 0; i < missing.Length; i++)
         {
-            db.Users.Add(new User { Username = student.Carnet, Role = Roles.Student, StudentId = student.Id, PasswordHash = hash });
+            db.Users.Add(new User
+            {
+                Username = missing[i].Carnet,
+                Role = Roles.Student,
+                StudentId = missing[i].Id,
+                PasswordHash = hashes[i],
+                MustChangePassword = true
+            });
         }
 
-        // fix placeholder hashes
-        var legacy = await db.Users
-            .Where(u => !u.PasswordHash.StartsWith(IdentityV3Prefix))
+        // seed placeholder hashes
+        var legacy = await (from u in db.Users
+                            join s in db.Students on u.StudentId equals s.Id into students
+                            from s in students.DefaultIfEmpty()
+                            where !u.PasswordHash.StartsWith(IdentityV3Prefix)
+                            select new { User = u, Carnet = s != null ? s.Carnet : null })
             .ToListAsync(cancellationToken);
-        foreach (var user in legacy)
+        foreach (var row in legacy)
         {
-            user.PasswordHash = hash;
+            row.User.PasswordHash = row.Carnet is null ? staffHash : PasswordVerifier.HashPassword(UserService.TemporaryPassword(row.Carnet));
+            row.User.MustChangePassword = row.Carnet is not null;
         }
 
         var changes = await db.SaveChangesAsync(cancellationToken);

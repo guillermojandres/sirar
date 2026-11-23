@@ -18,12 +18,18 @@ public sealed class AuthApiController(AuthService authService, TokenService toke
     [AllowAnonymous]
     [ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<TokenResponse>> CreateToken(TokenRequest request, CancellationToken cancellationToken)
     {
         var account = await authService.AuthenticateAsync(request.Usuario, request.Contrasena, cancellationToken);
         if (account is null)
         {
             return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Credenciales inválidas");
+        }
+
+        if (account.MustChangePassword)
+        {
+            return Problem(statusCode: StatusCodes.Status403Forbidden, title: "Cambio de contraseña requerido", detail: "La contraseña temporal debe actualizarse desde la aplicación web.");
         }
 
         var (token, expiresAt) = tokenService.Create(account);
