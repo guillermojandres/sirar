@@ -65,9 +65,30 @@ public sealed record PrerequisitesViewModel(Module[] Modules, CurriculumEdge[] E
 
 public sealed record ParametersViewModel(SystemParameter[] Parameters, bool CanEdit);
 
-public sealed record IngestionIndexViewModel(IngestionTemplate Template, IngestionSummary[] History);
 
 public sealed record NavItem(string Label, string Icon, string Controller, string Action, string? AlternateAction = null)
 {
     public string[] Actions => AlternateAction is null ? [Action] : [Action, AlternateAction];
 }
+
+public sealed record ImportRule(string Icon, string Label);
+
+// reusable csv import modal configured per context
+public sealed record ImportModalModel(
+    string Id,
+    string Title,
+    string Subtitle,
+    string Icon,
+    string UploadUrl,
+    string TemplateUrl,
+    string HistoryUrl,
+    string ReportUrlTemplate,
+    IngestionColumn[] Columns,
+    ImportRule[] Rules,
+    string[] Limits,
+    string Accept = ".csv,text/csv");
+
+public sealed record UsersViewModel(UserPage Page, UserStats Stats, string? Search, string? Role, int? CurrentUserId);
+
+// generic pager: builds links preserving the current filters
+public sealed record PaginationModel(int Page, int TotalPages, int Total, Func<int, string> UrlFor);

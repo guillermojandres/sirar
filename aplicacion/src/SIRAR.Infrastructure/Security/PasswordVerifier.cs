@@ -21,5 +21,7 @@ public sealed class PasswordVerifier : IPasswordVerifier
         }
     }
 
-    public static string Hash(string password) => Hasher.HashPassword(new User(), password);
+    public string Hash(string password) => HashPassword(password);
+
+    public static string HashPassword(string password) => Hasher.HashPassword(new User(), password);
 }

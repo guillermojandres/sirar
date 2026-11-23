@@ -121,11 +121,24 @@ public class ApiIntegrationTests : IClassFixture<ApiIntegrationTests.SirarFactor
                 "240001" => new UserAccount(2, "240001", "hash", Roles.Student, 1, "240001", "Ana López"),
                 _ => null
             });
+
+        public Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default) => Task.FromResult<User?>(null);
+        public Task<UserPage> SearchAsync(UserQuery query, CancellationToken cancellationToken = default) => Task.FromResult(new UserPage([], 0, 1, 15));
+        public Task<UserListItem?> GetItemAsync(int id, CancellationToken cancellationToken = default) => Task.FromResult<UserListItem?>(null);
+        public Task<UserStats> GetStatsAsync(CancellationToken cancellationToken = default) => Task.FromResult(new UserStats(2, 1, 0, 1));
+        public Task<bool> UsernameExistsAsync(string username, int? excludeId, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<bool> StudentLinkedAsync(int studentId, int? excludeId, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<int> CountByRoleAsync(string role, CancellationToken cancellationToken = default) => Task.FromResult(1);
+        public Task<int> AddAsync(User user, CancellationToken cancellationToken = default) => Task.FromResult(3);
+        public Task UpdateAsync(User user, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task DeleteAsync(int id, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private sealed class AcceptAllPasswords : IPasswordVerifier
     {
         public bool Verify(string passwordHash, string password) => true;
+
+        public string Hash(string password) => "hash";
     }
 
     private sealed class NoAudit : IAuditRepository

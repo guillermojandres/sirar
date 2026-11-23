@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<AuthService>();
         services.AddScoped<IngestionService>();
         services.AddScoped<ReportService>();
+        services.AddScoped<UserService>();
 
         return services;
     }

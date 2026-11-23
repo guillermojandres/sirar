@@ -29,3 +29,39 @@
 
     document.addEventListener('DOMContentLoaded', sync);
 })();
+
+// one-shot success messages that survive a reload
+window.sirarFlash = (() => {
+    const key = 'sirar-flash';
+
+    const show = (message) => {
+        const host = document.querySelector('[data-flash-host]');
+        if (!host || !message) return;
+        const alert = document.createElement('div');
+        alert.className = 'cs-alert cs-alert-success';
+        alert.setAttribute('role', 'status');
+        alert.innerHTML = '<i class="bi bi-check-circle-fill" aria-hidden="true"></i><div></div>';
+        alert.querySelector('div').textContent = message;
+        host.replaceChildren(alert);
+    };
+
+    const set = (message) => {
+        try {
+            sessionStorage.setItem(key, message);
+        } catch {
+            // storage unavailable
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const message = sessionStorage.getItem(key);
+            sessionStorage.removeItem(key);
+            show(message);
+        } catch {
+            // storage unavailable
+        }
+    });
+
+    return { set, show };
+})();

@@ -1,0 +1,230 @@
+@using System.Text.Json
+@model UsersViewModel
+@{
+    ViewData["Title"] = "Usuarios";
+    var stats = Model.Stats;
+    var results = Model.Page;
+    string FilterUrl(string? role, int pageNumber = 1) =>
+        Url.Action("Users", new { q = string.IsNullOrWhiteSpace(Model.Search) ? null : Model.Search, rol = role, pagina = pageNumber > 1 ? pageNumber : (int?)null })!;
+    var filters = new[]
+    {
+        (Role: (string?)null, Label: "Todos", Count: stats.Total, Icon: "bi-people"),
+        (Role: Roles.Administrator, Label: "Administradores", Count: stats.Administrators, Icon: UiText.RoleIcon(Roles.Administrator)),
+        (Role: Roles.Coordinator, Label: "Coordinadores", Count: stats.Coordinators, Icon: UiText.RoleIcon(Roles.Coordinator)),
+        (Role: Roles.Student, Label: "Estudiantes", Count: stats.Students, Icon: UiText.RoleIcon(Roles.Student))
+    };
+    var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+}
+<div class="cs-page-header">
+    <div>
+        <div class="cs-eyebrow"><i class="bi bi-person-gear me-1" aria-hidden="true"></i>Administración</div>
+        <h1 class="cs-page-title">Usuarios</h1>
+        <p class="cs-page-subtitle">Cuentas de acceso por rol, vínculo con estudiantes y credenciales</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-user-create><i class="bi bi-person-plus" aria-hidden="true"></i>Nuevo usuario</button>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var filter in filters)
+    {
+        var active = Model.Role == filter.Role;
+        <div class="col-6 col-xl-3">
+            <a class="cs-card cs-filter-card h-100 @(active ? "is-active" : "")" href="@FilterUrl(filter.Role)" aria-current="@(active ? "true" : null)">
+                <div class="cs-stat">
+                    <span class="cs-stat-icon @(filter.Role is null ? "tone-neutral" : $"role-{UiText.RoleKey(filter.Role)}")" aria-hidden="true"><i class="bi @filter.Icon"></i></span>
+                    <div>
+                        <div class="cs-stat-label">@filter.Label</div>
+                        <div class="cs-stat-value">@filter.Count.ToString("N0")</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="cs-card">
+    <div class="cs-toolbar">
+        <form method="get" class="cs-search" role="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="@Model.Search" class="form-control" aria-label="Buscar por usuario, nombre o carnet" autocomplete="off" />
+            @if (Model.Role is not null)
+            {
+                <input type="hidden" name="rol" value="@Model.Role" />
+            }
+        </form>
+        <span class="cs-chip rule-chip tabular">@results.Total.ToString("N0") resultados</span>
+    </div>
+
+    @if (results.Items.Length == 0)
+    {
+        <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin usuarios", "Ningún usuario coincide con los filtros.", "bi-person-x")' />
+    }
+    else
+    {
+        <div class="cs-table-wrap">
+            <table class="table cs-table table-hover cs-user-table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th class="d-none d-sm-table-cell">Rol</th>
+                        <th class="d-none d-md-table-cell">Carnet</th>
+                        <th class="d-none d-lg-table-cell">Cohorte</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in results.Items)
+                    {
+                        var isSelf = user.Id == Model.CurrentUserId;
+                        var payload = JsonSerializer.Serialize(new { user.Id, user.Username, user.Role, user.Carnet, user.DisplayName }, jsonOptions);
+                        <tr data-user="@payload">
+                            <td>
+                                <div class="cs-user">
+                                    <span class="cs-avatar role-@UiText.RoleKey(user.Role)" aria-hidden="true">@UiText.Initials(user.DisplayName)</span>
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold text-truncate">
+                                            @user.Username
+                                            @if (isSelf)
+                                            {
+                                                <span class="cs-chip rule-chip ms-1">Tú</span>
+                                            }
+                                        </div>
+                                        <div class="small text-muted text-truncate">@user.DisplayName</div>
+                                        <span class="cs-chip role-@UiText.RoleKey(user.Role) d-sm-none mt-1"><i class="bi @UiText.RoleIcon(user.Role)" aria-hidden="true"></i>@UiText.RoleLabel(user.Role)</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="d-none d-sm-table-cell"><span class="cs-chip role-@UiText.RoleKey(user.Role)"><i class="bi @UiText.RoleIcon(user.Role)" aria-hidden="true"></i>@UiText.RoleLabel(user.Role)</span></td>
+                            <td class="d-none d-md-table-cell font-mono">@(user.Carnet ?? "—")</td>
+                            <td class="d-none d-lg-table-cell tabular">@(user.Cohort?.ToString() ?? "—")</td>
+                            <td class="text-end text-nowrap">
+                                <div class="d-none d-sm-inline-flex gap-1">
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-user-edit aria-label="Editar @user.Username" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-user-password aria-label="Contraseña de @user.Username" title="Contraseña"><i class="bi bi-key" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm text-danger" data-user-delete aria-label="Eliminar @user.Username" title="Eliminar" disabled="@isSelf"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                </div>
+                                <div class="dropdown d-sm-none">
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones de @user.Username"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><button type="button" class="dropdown-item" data-user-edit><i class="bi bi-pencil me-2" aria-hidden="true"></i>Editar</button></li>
+                                        <li><button type="button" class="dropdown-item" data-user-password><i class="bi bi-key me-2" aria-hidden="true"></i>Contraseña</button></li>
+                                        <li><button type="button" class="dropdown-item text-danger" data-user-delete disabled="@isSelf"><i class="bi bi-trash3 me-2" aria-hidden="true"></i>Eliminar</button></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="cs-table-footer">
+            <span class="small text-muted tabular">@((results.Page - 1) * results.PageSize + 1)–@Math.Min(results.Page * results.PageSize, results.Total) de @results.Total.ToString("N0")</span>
+            <partial name="Components/_Pagination" model="new PaginationModel(results.Page, results.TotalPages, results.Total, number => FilterUrl(Model.Role, number))" />
+        </div>
+    }
+</div>
+
+<div class="modal fade cs-modal" id="user-form-modal" tabindex="-1" aria-labelledby="user-form-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <form class="modal-content" data-user-form novalidate>
+            <div class="modal-header">
+                <span class="cs-stat-icon tone-primary me-3" aria-hidden="true"><i class="bi bi-person-gear"></i></span>
+                <div>
+                    <h2 class="modal-title cs-card-title" id="user-form-title" data-user-form-title>Nuevo usuario</h2>
+                    <p class="cs-card-subtitle mb-0" data-user-form-subtitle>Cuenta de acceso</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div data-user-form-error hidden></div>
+                <div class="mb-3">
+                    <label class="form-label" for="user-username">Usuario</label>
+                    <input id="user-username" name="usuario" class="form-control" maxlength="50" autocomplete="off" required />
+                </div>
+                <div class="mb-3">
+                    <span class="form-label d-block">Rol</span>
+                    <div class="cs-segmented" role="radiogroup" aria-label="Rol">
+                        @foreach (var role in new[] { Roles.Administrator, Roles.Coordinator, Roles.Student })
+                        {
+                            <input type="radio" class="btn-check" name="rol" id="role-@UiText.RoleKey(role)" value="@role" autocomplete="off" />
+                            <label class="btn" for="role-@UiText.RoleKey(role)"><i class="bi @UiText.RoleIcon(role)" aria-hidden="true"></i>@UiText.RoleLabel(role)</label>
+                        }
+                    </div>
+                </div>
+                <div class="mb-3" data-user-carnet hidden>
+                    <label class="form-label" for="user-carnet">Carnet</label>
+                    <input id="user-carnet" name="carnet" class="form-control font-mono" maxlength="10" autocomplete="off" />
+                </div>
+                <div>
+                    <label class="form-label" for="user-password" data-user-password-label>Contraseña</label>
+                    <div class="cs-password">
+                        <input id="user-password" name="contrasena" type="password" class="form-control" autocomplete="new-password" />
+                        <button type="button" class="btn btn-ghost btn-icon" data-password-toggle aria-label="Mostrar contraseña"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="cs-password-rules" data-password-rules>
+                        <span class="cs-chip rule-chip" data-rule="length"><i class="bi bi-circle" aria-hidden="true"></i>8 caracteres</span>
+                        <span class="cs-chip rule-chip" data-rule="letter"><i class="bi bi-circle" aria-hidden="true"></i>Letras</span>
+                        <span class="cs-chip rule-chip" data-rule="digit"><i class="bi bi-circle" aria-hidden="true"></i>Números</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" data-user-form-submit><i class="bi bi-check2" aria-hidden="true"></i><span>Guardar</span></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade cs-modal" id="user-password-modal" tabindex="-1" aria-labelledby="user-password-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <form class="modal-content" data-password-form novalidate>
+            <div class="modal-header">
+                <span class="cs-stat-icon tone-info me-3" aria-hidden="true"><i class="bi bi-key"></i></span>
+                <div>
+                    <h2 class="modal-title cs-card-title" id="user-password-title">Restablecer contraseña</h2>
+                    <p class="cs-card-subtitle mb-0" data-password-subtitle></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div data-password-error hidden></div>
+                <label class="form-label" for="reset-password">Nueva contraseña</label>
+                <div class="cs-password">
+                    <input id="reset-password" name="contrasena" type="password" class="form-control" autocomplete="new-password" required />
+                    <button type="button" class="btn btn-ghost btn-icon" data-password-toggle aria-label="Mostrar contraseña"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                </div>
+                <div class="cs-password-rules" data-password-rules>
+                    <span class="cs-chip rule-chip" data-rule="length"><i class="bi bi-circle" aria-hidden="true"></i>8 caracteres</span>
+                    <span class="cs-chip rule-chip" data-rule="letter"><i class="bi bi-circle" aria-hidden="true"></i>Letras</span>
+                    <span class="cs-chip rule-chip" data-rule="digit"><i class="bi bi-circle" aria-hidden="true"></i>Números</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i><span>Actualizar</span></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade cs-modal" id="user-delete-modal" tabindex="-1" aria-labelledby="user-delete-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <span class="cs-stat-icon tone-error mx-auto mb-3" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+                <h2 class="h5 mb-1" id="user-delete-title">Eliminar usuario</h2>
+                <p class="text-muted mb-0" data-delete-subtitle></p>
+                <div class="mt-3" data-delete-error hidden></div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-outline-danger" data-delete-confirm><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/users.js" asp-append-version="true"></script>
+}

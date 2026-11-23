@@ -68,6 +68,31 @@ public static class UiText
         _ => string.Empty
     };
 
+    public static string RoleKey(string? role) => role switch
+    {
+        Roles.Administrator => "admin",
+        Roles.Coordinator => "coordinator",
+        _ => "student"
+    };
+
+    public static string RoleIcon(string? role) => role switch
+    {
+        Roles.Administrator => "bi-shield-lock",
+        Roles.Coordinator => "bi-person-workspace",
+        _ => "bi-mortarboard"
+    };
+
+    public static string Initials(string text)
+    {
+        var parts = text.Split([' ', '.', '_', '-'], StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length switch
+        {
+            0 => "?",
+            1 => parts[0][..Math.Min(2, parts[0].Length)].ToUpperInvariant(),
+            _ => string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[1][0]))
+        };
+    }
+
     public static string Grade(decimal? grade) => grade.HasValue ? grade.Value.ToString("0.00") : "—";
 
     public static string Date(DateTime? date) => date.HasValue ? date.Value.ToString("dd/MM/yyyy HH:mm") : "—";

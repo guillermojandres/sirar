@@ -45,7 +45,7 @@ public sealed class DatabaseInitializer(SirarDbContext db, SeedOptions options, 
     // demo accounts: admin, coordinador and one user per student carnet
     private async Task EnsureDemoUsersAsync(CancellationToken cancellationToken)
     {
-        var hash = PasswordVerifier.Hash(options.DemoPassword);
+        var hash = PasswordVerifier.HashPassword(options.DemoPassword);
         var verifier = new PasswordVerifier();
         var staff = new[] { ("admin", Roles.Administrator), ("coordinador", Roles.Coordinator) };
 

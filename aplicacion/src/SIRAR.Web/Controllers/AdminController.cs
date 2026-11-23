@@ -12,8 +12,17 @@ namespace SIRAR.Web.Controllers;
 public sealed class AdminController(
     CurriculumGraphService graphService,
     CurriculumAdminService adminService,
-    ParameterService parameterService) : AppController
+    ParameterService parameterService,
+    UserService userService) : AppController
 {
+    [HttpGet("usuarios")]
+    public async Task<IActionResult> Users(string? q, string? rol, int pagina = 1, CancellationToken cancellationToken = default)
+    {
+        var page = await userService.SearchAsync(q, rol, pagina, cancellationToken);
+        var stats = await userService.GetStatsAsync(cancellationToken);
+        return View(new UsersViewModel(page, stats, q, rol?.ToUpperInvariant(), User.GetUserId()));
+    }
+
     [HttpGet("modulos")]
     public async Task<IActionResult> Modules(CancellationToken cancellationToken)
     {

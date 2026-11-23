@@ -47,11 +47,22 @@ public interface IParameterRepository
 public interface IUserRepository
 {
     Task<UserAccount?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default);
+    Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<UserPage> SearchAsync(UserQuery query, CancellationToken cancellationToken = default);
+    Task<UserListItem?> GetItemAsync(int id, CancellationToken cancellationToken = default);
+    Task<UserStats> GetStatsAsync(CancellationToken cancellationToken = default);
+    Task<bool> UsernameExistsAsync(string username, int? excludeId, CancellationToken cancellationToken = default);
+    Task<bool> StudentLinkedAsync(int studentId, int? excludeId, CancellationToken cancellationToken = default);
+    Task<int> CountByRoleAsync(string role, CancellationToken cancellationToken = default);
+    Task<int> AddAsync(User user, CancellationToken cancellationToken = default);
+    Task UpdateAsync(User user, CancellationToken cancellationToken = default);
+    Task DeleteAsync(int id, CancellationToken cancellationToken = default);
 }
 
 public interface IPasswordVerifier
 {
     bool Verify(string passwordHash, string password);
+    string Hash(string password);
 }
 
 public interface IActivityRepository

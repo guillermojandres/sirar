@@ -6,24 +6,6 @@ using SIRAR.Infrastructure.Persistence;
 
 namespace SIRAR.Infrastructure.Repositories;
 
-public sealed class UserRepository(SirarDbContext db) : IUserRepository
-{
-    public Task<UserAccount?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default) =>
-        (from u in db.Users.AsNoTracking()
-         join s in db.Students on u.StudentId equals s.Id into students
-         from s in students.DefaultIfEmpty()
-         where u.Username == username
-         select new UserAccount(
-             u.Id,
-             u.Username,
-             u.PasswordHash,
-             u.Role,
-             u.StudentId,
-             s != null ? s.Carnet : null,
-             s != null ? s.FirstName + " " + s.LastName : u.Username))
-        .FirstOrDefaultAsync(cancellationToken);
-}
-
 public sealed class ParameterRepository(SirarDbContext db) : IParameterRepository
 {
     public Task<SystemParameter[]> GetAllAsync(CancellationToken cancellationToken = default) =>
