@@ -92,13 +92,17 @@ Errores en formato `ProblemDetails` (400, 401, 403, 404, 409, 422, 500).
 
 ## Ingesta de datos
 
-**Coordinación → Ingesta de datos** o `POST /api/ingesta` (multipart, campo `archivo`). El CSV de notas históricas se valida en `IngestionService` (Core): encabezado, formato, rangos, carrera y módulo existentes, ciclo no anterior a la cohorte, duplicados, sin traslape con estudiantes del OLTP y estado según la nota mínima R2. Las filas válidas se cargan al esquema `dw` con COPY binario y UPSERT (`HistoricalGradeLoader`), los carnets se seudonimizan con SHA-256 y cada carga queda en `ingesta_historica` con el detalle de rechazos. Plantilla: `/coordinacion/ingesta/plantilla`. Límites: 5 MB y 20,000 registros.
+Modal **Importar CSV** en Indicadores DW, o `POST /api/ingesta` (multipart, campo `archivo`). El CSV de notas históricas se valida en `IngestionService` (Core): encabezado, formato, rangos, carrera y módulo existentes, ciclo no anterior a la cohorte, duplicados, sin traslape con estudiantes del OLTP y estado según la nota mínima R2. Las filas válidas se cargan al esquema `dw` con COPY binario y UPSERT (`HistoricalGradeLoader`), los carnets se seudonimizan con SHA-256 y cada carga queda en `ingesta_historica` con el detalle de rechazos. Plantilla: `GET /api/ingesta/plantilla`. El modal es un componente reutilizable configurable por contexto. Límites: 5 MB y 20,000 registros.
+
+## Gestión de usuarios
+
+**Administración → Usuarios** o `api/usuarios` (solo administrador): búsqueda por usuario, nombre o carnet, filtro por rol, paginación, alta, edición, restablecimiento de contraseña y eliminación. Reglas en `UserService`: usuario único, contraseña de 8+ caracteres con letras y números, estudiantes vinculados a un carnet existente y libre, no eliminarse a sí mismo y siempre al menos un administrador.
 
 ## Reportes PDF
 
 | Reporte | Ruta | Acceso |
 |---|---|---|
-| Indicadores del Data Warehouse | `/reportes/indicadores` | Coordinación, administración |
+| Indicadores del Data Warehouse | `/reportes/indicadores` y por sección: `/aprobacion`, `/cohortes`, `/cuellos-botella`, `/actividad` | Coordinación, administración |
 | Alertas de rezago | `/reportes/alertas` | Coordinación, administración |
 | Expediente académico | `/reportes/expediente/{carnet}` | Staff o el propio estudiante |
 | Comprobante de ingesta | `/reportes/ingestas/{id}` | Coordinación, administración |

@@ -5,7 +5,7 @@
 #   ATLAS_URL="mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/" \
 #   ./scripts/init-cloud.sh
 # 05_etl_load_dw.sql is skipped: COPY from a server file is not allowed on Neon.
-# The dw is loaded afterwards from the app: Ingesta de datos (csv) and Sincronizar DW, or POST /api/ingesta and /api/etl/ejecutar.
+# The dw is loaded afterwards from the app: Indicadores DW > Importar CSV and Sincronizar DW, or POST /api/ingesta and /api/etl/ejecutar.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -20,4 +20,4 @@ done
 echo "-> mongo seed"
 docker run --rm -i mongo:7.0 mongosh "$ATLAS_URL" --quiet < mongo/seed_nosql_events.js
 
-echo "Carga inicial completada. Siguiente paso en la app: Ingesta de datos con postgres/notas_historicas.csv y Sincronizar DW."
+echo "Carga inicial completada. Siguiente paso en la app: Indicadores DW > Importar CSV con postgres/notas_historicas.csv y Sincronizar DW."
