@@ -1,4 +1,4 @@
-# standalone web app (cloud databases via .env)
+# web only
 services:
   web-standalone:
     build:

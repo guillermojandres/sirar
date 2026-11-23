@@ -7,7 +7,7 @@ using SIRAR.Web.Security;
 
 namespace SIRAR.Web.Controllers;
 
-// pdf downloads; data and layout live in ReportService and the renderer
+// pdf downloads
 [Route("reportes")]
 [Authorize]
 public sealed class ReportsController(ReportService reportService) : AppController

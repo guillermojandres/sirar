@@ -12,7 +12,7 @@ public sealed class StudentsApiController(
     StudentDirectoryService studentDirectoryService,
     AlertService alertService) : ApiControllerBase
 {
-    /// <summary>Lists students or finds one by carnet: metodo = bst (B3), binaria o secuencial (B7).</summary>
+    /// <summary>Student search.</summary>
     [HttpGet]
     [Authorize(Policy = Policies.Staff)]
     public async Task<ActionResult<StudentSummary[]>> GetAll([FromQuery] string? carnet, [FromQuery] string metodo = "bst", CancellationToken cancellationToken = default)
@@ -40,17 +40,17 @@ public sealed class StudentsApiController(
     public async Task<ActionResult<StudentProgress>> GetProgress(string carnet, CancellationToken cancellationToken) =>
         EnsureStudentAccess(carnet) ?? (ActionResult<StudentProgress>)await academicPathService.GetProgressAsync(carnet, cancellationToken);
 
-    /// <summary>Modules the student can enroll next (R1).</summary>
+    /// <summary>Available modules.</summary>
     [HttpGet("{carnet}/modulos-disponibles")]
     public async Task<ActionResult<ModuleStatus[]>> GetAvailable(string carnet, CancellationToken cancellationToken) =>
         EnsureStudentAccess(carnet) ?? (ActionResult<ModuleStatus[]>)await academicPathService.GetAvailableModulesAsync(carnet, cancellationToken);
 
-    /// <summary>Curriculum map with the state of every module.</summary>
+    /// <summary>Curriculum map.</summary>
     [HttpGet("{carnet}/malla")]
     public async Task<ActionResult<CurriculumMap>> GetCurriculum(string carnet, CancellationToken cancellationToken) =>
         EnsureStudentAccess(carnet) ?? (ActionResult<CurriculumMap>)await academicPathService.GetCurriculumMapAsync(carnet, cancellationToken);
 
-    /// <summary>Academic history ordered by cycle (linked list).</summary>
+    /// <summary>Academic history.</summary>
     [HttpGet("{carnet}/historial")]
     public async Task<ActionResult<HistoryRecord[]>> GetHistory(string carnet, CancellationToken cancellationToken)
     {

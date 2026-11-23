@@ -12,13 +12,13 @@ public sealed record AttendRequest(string? Observacion);
 [Authorize(Policy = Policies.Staff)]
 public sealed class AlertsApiController(AlertService alertService, AlertEngineService alertEngineService) : ApiControllerBase
 {
-    /// <summary>Alerts filtered by state (pendiente | atendida).</summary>
+    /// <summary>Alerts by state.</summary>
     [HttpGet]
     [ProducesResponseType<AlertView[]>(StatusCodes.Status200OK)]
     public async Task<ActionResult<AlertView[]>> Get([FromQuery] string? estado, CancellationToken cancellationToken) =>
         await alertService.GetAsync(estado, cancellationToken);
 
-    /// <summary>Pending alerts in FIFO queue order (B4).</summary>
+    /// <summary>Pending queue.</summary>
     [HttpGet("cola")]
     public async Task<ActionResult<AlertView[]>> GetQueue(CancellationToken cancellationToken) =>
         await alertService.GetQueueAsync(cancellationToken);
@@ -32,13 +32,13 @@ public sealed class AlertsApiController(AlertService alertService, AlertEngineSe
     public async Task<ActionResult<AlertView>> Attend(int id, [FromBody] AttendRequest? request, CancellationToken cancellationToken) =>
         await alertService.AttendAsync(id, User.GetUserId(), request?.Observacion, cancellationToken);
 
-    /// <summary>Attends the alert at the front of the queue (dequeue).</summary>
+    /// <summary>Attends queue front.</summary>
     [HttpPut("cola/atender-siguiente")]
     [Authorize(Policy = Policies.Coordinator)]
     public async Task<ActionResult<AlertView>> AttendNext([FromBody] AttendRequest? request, CancellationToken cancellationToken) =>
         await alertService.AttendNextAsync(User.GetUserId(), request?.Observacion, cancellationToken);
 
-    /// <summary>Risk ranking of pending alerts sorted with burbuja, quicksort or heapsort (B7).</summary>
+    /// <summary>Risk ranking.</summary>
     [HttpGet("ranking")]
     public async Task<ActionResult<StudentRisk[]>> GetRanking([FromQuery] string algoritmo = "quicksort", CancellationToken cancellationToken = default)
     {

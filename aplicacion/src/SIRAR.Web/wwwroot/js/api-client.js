@@ -24,7 +24,7 @@ window.sirarApi = (() => {
         return data;
     };
 
-    // theme-aware colors for charts and graphs
+    // theme colors
     const palette = () => {
         const styles = getComputedStyle(document.documentElement);
         const read = (name) => styles.getPropertyValue(name).trim();
@@ -49,7 +49,7 @@ window.sirarApi = (() => {
     const escapeHtml = (value) =>
         String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    // multipart upload with the csrf header
+    // multipart upload
     const upload = async (url, formData) => {
         const response = await fetch(url, {
             method: 'POST',

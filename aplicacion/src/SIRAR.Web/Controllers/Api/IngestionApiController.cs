@@ -13,7 +13,7 @@ public sealed class IngestionApiController(IngestionService ingestionService) : 
 {
     public const long MaxFileBytes = 5 * 1024 * 1024;
 
-    /// <summary>Uploads a historical grades CSV, validates it and loads valid rows into the dw.</summary>
+    /// <summary>Imports historical grades.</summary>
     [HttpPost]
     [RequestSizeLimit(MaxFileBytes)]
     [Consumes("multipart/form-data")]
@@ -46,7 +46,7 @@ public sealed class IngestionApiController(IngestionService ingestionService) : 
         return summary is null ? NotFound() : summary;
     }
 
-    /// <summary>CSV template with the expected columns.</summary>
+    /// <summary>CSV template.</summary>
     [HttpGet("plantilla")]
     [Produces("text/csv")]
     public IActionResult Template()

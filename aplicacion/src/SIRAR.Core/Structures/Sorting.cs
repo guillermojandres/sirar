@@ -51,7 +51,7 @@ public static class Sorting
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void QuickSort<T>(T[] items, int low, int high, Comparison<T> comparison)
     {
-        // recurse on smaller side to bound stack depth
+        // smaller side first
         while (low < high)
         {
             var pivot = Partition(items, low, high, comparison);

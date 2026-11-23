@@ -1,5 +1,4 @@
-# Render blueprint (free web service from Dockerfile)
-# Move to repo root when deploying from the monorepo.
+# render blueprint
 services:
   - type: web
     name: sirar

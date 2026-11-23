@@ -42,7 +42,7 @@ public sealed class DatabaseInitializer(SirarDbContext db, SeedOptions options, 
         logger.LogInformation("App extensions applied");
     }
 
-    // demo accounts: admin, coordinador and one user per student carnet
+    // demo accounts
     private async Task EnsureDemoUsersAsync(CancellationToken cancellationToken)
     {
         var hash = PasswordVerifier.HashPassword(options.DemoPassword);
@@ -74,7 +74,7 @@ public sealed class DatabaseInitializer(SirarDbContext db, SeedOptions options, 
             db.Users.Add(new User { Username = student.Carnet, Role = Roles.Student, StudentId = student.Id, PasswordHash = hash });
         }
 
-        // reset seed placeholder hashes (not identity v3)
+        // fix placeholder hashes
         var legacy = await db.Users
             .Where(u => !u.PasswordHash.StartsWith(IdentityV3Prefix))
             .ToListAsync(cancellationToken);

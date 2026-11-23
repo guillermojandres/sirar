@@ -51,7 +51,7 @@ public static class SecuritySetup
                 options.DefaultScheme = SmartScheme;
                 options.DefaultChallengeScheme = SmartScheme;
             })
-            // bearer header -> jwt, otherwise cookie
+            // jwt or cookie
             .AddPolicyScheme(SmartScheme, SmartScheme, options =>
             {
                 options.ForwardDefaultSelector = context =>
@@ -156,7 +156,7 @@ public static class ClaimsPrincipalExtensions
     public static bool IsStaff(this ClaimsPrincipal user) =>
         user.IsInRole(Roles.Coordinator) || user.IsInRole(Roles.Administrator);
 
-    // students only see their own record
+    // own record only
     public static bool CanAccessStudent(this ClaimsPrincipal user, string carnet) =>
         user.IsStaff() || (user.IsInRole(Roles.Student) && string.Equals(user.GetCarnet(), carnet, StringComparison.OrdinalIgnoreCase));
 }

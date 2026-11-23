@@ -18,7 +18,7 @@ public static class BenchmarkRunner
         Comparison<double> byRisk = CompareRiskDescending;
         Comparison<string> byCarnet = CompareCarnet;
         WarmUp(byRisk, byCarnet);
-        // discarded pass so every measured run uses optimized code
+        // warmup pass
         Measure([1000, 5000], seed, byRisk, byCarnet);
         return Measure(sizes, seed, byRisk, byCarnet);
     }
@@ -35,7 +35,7 @@ public static class BenchmarkRunner
                 scores[i] = random.NextDouble() * 100;
             }
 
-            // bubble at large sizes is slow: fewer repetitions
+            // fewer bubble runs
             var bubbleRuns = size >= 20000 ? 1 : Repetitions;
             rows.Add(MeasureSort("Burbuja", "O(n²)", size, scores, bubbleRuns, data => Sorting.BubbleSort(data, byRisk)));
             rows.Add(MeasureSort("Quicksort", "O(n log n)", size, scores, Repetitions, data => Sorting.QuickSort(data, byRisk)));
@@ -66,7 +66,7 @@ public static class BenchmarkRunner
         return rows;
     }
 
-    // enough calls for the jit to reach optimized code
+    // jit warmup
     private static void WarmUp(Comparison<double> byRisk, Comparison<string> byCarnet)
     {
         var random = new Random(1);
@@ -127,7 +127,7 @@ public static class BenchmarkRunner
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static int CompareCarnet(string a, string b) => string.CompareOrdinal(a, b);
 
-    // median is robust to gc and scheduling noise
+    // median
     private static double Median(double[] values)
     {
         var sorted = new double[values.Length];

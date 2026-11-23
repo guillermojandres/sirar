@@ -3,7 +3,7 @@ using SIRAR.Core.Entities;
 
 namespace SIRAR.Web.Infrastructure;
 
-// access log for api calls and writes
+// access log
 public sealed class AuditMiddleware(RequestDelegate next, ILogger<AuditMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context, IAuditRepository auditRepository)

@@ -29,7 +29,7 @@ public sealed class ModulesApiController(CurriculumGraphService graphService, Cu
         return new GraphResponse(snapshot.Modules, snapshot.Edges, snapshot.Graph.HasCycle());
     }
 
-    /// <summary>Direct prerequisites and full recursive chain (B2).</summary>
+    /// <summary>Prerequisite chain.</summary>
     [HttpGet("{codigo}/prerrequisitos")]
     [ProducesResponseType<ModulePrerequisites>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -76,7 +76,7 @@ public sealed class ModulesApiController(CurriculumGraphService graphService, Cu
 [Authorize(Policy = Policies.Admin)]
 public sealed class PrerequisitesApiController(CurriculumAdminService adminService) : ApiControllerBase
 {
-    /// <summary>Registers a prerequisite; rejects cycles (R3).</summary>
+    /// <summary>Adds a prerequisite.</summary>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

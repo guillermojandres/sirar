@@ -38,7 +38,7 @@ public sealed class StudentDirectoryService(IStudentRepository studentRepository
         return tree.TryGet(carnet.Trim(), out var student) ? student : null;
     }
 
-    // B3 tree or B7 binary / sequential search over sorted carnets
+    // B3 or B7 search
     public async Task<StudentSummary?> FindByCarnetAsync(string carnet, SearchMethod method, CancellationToken cancellationToken = default)
     {
         if (method == SearchMethod.Bst)

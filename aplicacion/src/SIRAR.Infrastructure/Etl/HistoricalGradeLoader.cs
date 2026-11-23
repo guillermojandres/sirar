@@ -9,7 +9,7 @@ using SIRAR.Infrastructure.Persistence;
 
 namespace SIRAR.Infrastructure.Etl;
 
-// validated csv rows -> staging -> dw dimensions and facts
+// rows to dw
 public sealed class HistoricalGradeLoader(
     SirarDbContext db,
     SqlExecutor sql,
@@ -27,7 +27,7 @@ public sealed class HistoricalGradeLoader(
             ) ON COMMIT DROP
             """, cancellationToken);
 
-        // binary copy: allowed on managed postgres such as neon
+        // binary copy
         var connection = await sql.GetOpenConnectionAsync(cancellationToken);
         await using (var importer = await connection.BeginBinaryImportAsync(
             "COPY staging_notas_historicas FROM STDIN (FORMAT BINARY)", cancellationToken))

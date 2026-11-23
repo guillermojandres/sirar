@@ -43,7 +43,7 @@ public sealed class EtlService(
             ON CONFLICT (ciclo_codigo) DO NOTHING
             """, cancellationToken);
 
-        // dependents computed with the B1 graph
+        // B1 dependents
         var modules = 0;
         foreach (var module in snapshot.Modules)
         {

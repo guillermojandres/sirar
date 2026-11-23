@@ -18,7 +18,7 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     TZ=America/El_Salvador
 COPY --from=build /app/publish .
-# writable key ring for the non-root user
+# writable key ring
 RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R $APP_UID /home/app/.aspnet
 EXPOSE 8080
 USER $APP_UID

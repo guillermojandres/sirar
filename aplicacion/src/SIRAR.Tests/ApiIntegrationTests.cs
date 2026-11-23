@@ -13,7 +13,7 @@ using SIRAR.Core.Models;
 
 namespace SIRAR.Tests;
 
-// full http pipeline: jwt -> controller -> core service -> repository
+// http pipeline
 public class ApiIntegrationTests : IClassFixture<ApiIntegrationTests.SirarFactory>
 {
     public sealed class SirarFactory : WebApplicationFactory<Program>

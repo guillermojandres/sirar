@@ -19,17 +19,17 @@ public sealed class ReportsApiController(IAnalyticsRepository analyticsRepositor
     public async Task<ActionResult<DashboardKpis>> GetKpis(CancellationToken cancellationToken) =>
         await analyticsRepository.GetKpisAsync(cancellationToken);
 
-    /// <summary>Report 1: approval rate per module.</summary>
+    /// <summary>Approval rate.</summary>
     [HttpGet("tasa-aprobacion")]
     public async Task<ActionResult<ApprovalRateRow[]>> GetApprovalRates(CancellationToken cancellationToken) =>
         await analyticsRepository.GetApprovalRatesAsync(cancellationToken);
 
-    /// <summary>Report 2: average grade per cohort over time.</summary>
+    /// <summary>Cohort average.</summary>
     [HttpGet("promedio-cohorte")]
     public async Task<ActionResult<CohortAverageRow[]>> GetCohortAverages(CancellationToken cancellationToken) =>
         await analyticsRepository.GetCohortAveragesAsync(cancellationToken);
 
-    /// <summary>Report 3: bottleneck modules (failure rate x dependents).</summary>
+    /// <summary>Bottleneck modules.</summary>
     [HttpGet("cuellos-botella")]
     public async Task<ActionResult<BottleneckRow[]>> GetBottlenecks([FromQuery] decimal tasaMinima = 0, [FromQuery] int? dependientesMinimos = null, CancellationToken cancellationToken = default)
     {
@@ -42,7 +42,7 @@ public sealed class ReportsApiController(IAnalyticsRepository analyticsRepositor
     public async Task<ActionResult<ModuleActivity[]>> GetModuleActivity(CancellationToken cancellationToken) =>
         await activityRepository.GetModuleActivityAsync(cancellationToken);
 
-    /// <summary>NoSQL aggregation: weekly activity of a student id.</summary>
+    /// <summary>Weekly activity.</summary>
     [HttpGet("actividad-semanal/{estudianteId:int}")]
     public async Task<ActionResult<WeeklyActivity[]>> GetWeeklyActivity(int estudianteId, [FromQuery] int semanas = 4, CancellationToken cancellationToken = default) =>
         await activityRepository.GetWeeklyActivityByStudentAsync(estudianteId, Math.Clamp(semanas, 1, 26), cancellationToken);
@@ -52,7 +52,7 @@ public sealed class ReportsApiController(IAnalyticsRepository analyticsRepositor
 [Authorize(Policy = Policies.Staff)]
 public sealed class EtlApiController(IEtlService etlService) : ApiControllerBase
 {
-    /// <summary>Runs the ETL (OLTP + CSV -> dw).</summary>
+    /// <summary>Runs the ETL.</summary>
     [HttpPost("ejecutar")]
     public async Task<ActionResult<EtlResult>> Run(CancellationToken cancellationToken) =>
         await etlService.RunAsync(cancellationToken);
@@ -79,7 +79,7 @@ public sealed class ParametersApiController(ParameterService parameterService) :
 [Authorize(Policy = Policies.Staff)]
 public sealed class BenchmarkApiController : ApiControllerBase
 {
-    /// <summary>B7 benchmark: sorting and searching times in ms.</summary>
+    /// <summary>B7 benchmark.</summary>
     [HttpGet]
     public ActionResult<BenchmarkRow[]> Run([FromQuery] int[]? tamanos)
     {

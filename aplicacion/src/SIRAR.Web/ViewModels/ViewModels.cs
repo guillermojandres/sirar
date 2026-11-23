@@ -73,7 +73,7 @@ public sealed record NavItem(string Label, string Icon, string Controller, strin
 
 public sealed record ImportRule(string Icon, string Label);
 
-// reusable csv import modal configured per context
+// import modal
 public sealed record ImportModalModel(
     string Id,
     string Title,
@@ -90,5 +90,5 @@ public sealed record ImportModalModel(
 
 public sealed record UsersViewModel(UserPage Page, UserStats Stats, string? Search, string? Role, int? CurrentUserId);
 
-// generic pager: builds links preserving the current filters
+// pager
 public sealed record PaginationModel(int Page, int TotalPages, int Total, Func<int, string> UrlFor);

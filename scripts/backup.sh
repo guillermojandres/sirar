@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Backup PostgreSQL (custom format) and MongoDB (archive) from the running compose stack.
-# Usage: ./scripts/backup.sh            -> backups/<timestamp>/  (ENV_FILE=path to use another env file)
+# usage: ./scripts/backup.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

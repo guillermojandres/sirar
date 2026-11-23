@@ -6,7 +6,7 @@ public static class RecursiveRoutes
 {
     public const int MaxDepth = 256;
 
-    // full prerequisite chain of a module
+    // full chain
     public static SimpleList<string> GetPrerequisiteChain(DirectedGraph graph, string moduleCode)
     {
         var result = new SimpleList<string>();

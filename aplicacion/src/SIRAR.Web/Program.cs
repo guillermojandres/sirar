@@ -51,7 +51,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 var app = builder.Build();
 
-// schema extensions and demo users (retry: db may still be starting)
+// schema and demo users
 for (var attempt = 1; attempt <= 10; attempt++)
 {
     using var scope = app.Services.CreateScope();

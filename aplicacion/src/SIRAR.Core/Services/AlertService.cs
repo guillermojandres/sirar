@@ -57,7 +57,7 @@ public sealed class AlertQueue
                 return true;
             }
 
-            // rotate once to drop the id
+            // drop id
             var found = false;
             var size = queue.Count;
             for (var i = 0; i < size; i++)

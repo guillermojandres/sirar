@@ -105,7 +105,7 @@ public sealed class UserRepository(SirarDbContext db) : IUserRepository
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    // attended alerts keep their history without the deleted user reference
+    // unlink attended alerts
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);

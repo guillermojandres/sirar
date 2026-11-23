@@ -30,7 +30,7 @@
     document.addEventListener('DOMContentLoaded', sync);
 })();
 
-// one-shot success messages that survive a reload
+// flash messages
 window.sirarFlash = (() => {
     const key = 'sirar-flash';
 

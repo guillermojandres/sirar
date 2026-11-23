@@ -7,7 +7,7 @@ using SIRAR.Core.Services;
 
 namespace SIRAR.Tests;
 
-// rules exercised through the business layer with in-memory repositories
+// business rules
 public class BusinessRulesTests
 {
     private static (CurriculumAdminService Admin, EnrollmentSimulatorService Simulator, FakeCurriculum Curriculum) Build()

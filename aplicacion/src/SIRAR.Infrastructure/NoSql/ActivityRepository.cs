@@ -70,7 +70,7 @@ public sealed class ActivityRepository(MongoContext context) : IActivityReposito
             .ToArray();
     }
 
-    // aggregation 1: weekly activity per student
+    // weekly activity
     private async Task<WeeklyActivity[]> AggregateWeeklyAsync(int weeks, string? studentKey, CancellationToken cancellationToken)
     {
         var reference = await GetReferenceDateAsync(cancellationToken);
@@ -117,7 +117,7 @@ public sealed class ActivityRepository(MongoContext context) : IActivityReposito
         return [.. result];
     }
 
-    // latest event keeps synthetic data current
+    // latest event reference
     private async Task<DateTime?> GetReferenceDateAsync(CancellationToken cancellationToken)
     {
         var latest = await context.Events.Find(FilterDefinition<BsonDocument>.Empty)

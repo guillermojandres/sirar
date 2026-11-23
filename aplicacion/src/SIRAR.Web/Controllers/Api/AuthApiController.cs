@@ -13,7 +13,7 @@ public sealed record TokenResponse(string Token, DateTime ExpiresAt, string Role
 [Route("api/auth")]
 public sealed class AuthApiController(AuthService authService, TokenService tokenService) : ApiControllerBase
 {
-    /// <summary>Issues a JWT for API access.</summary>
+    /// <summary>Issues a JWT.</summary>
     [HttpPost("token")]
     [AllowAnonymous]
     [ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]

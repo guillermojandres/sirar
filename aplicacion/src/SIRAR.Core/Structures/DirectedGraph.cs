@@ -189,7 +189,7 @@ public sealed class DirectedGraph
         return false;
     }
 
-    // adding prerequisite -> module closes a cycle if module already reaches prerequisite
+    // cycle if module reaches prerequisite
     public SimpleList<string>? FindCycleIfAdded(string prerequisite, string module)
     {
         if (prerequisite == module)

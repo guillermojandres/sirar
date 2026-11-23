@@ -5,7 +5,7 @@ using SIRAR.Core.Models;
 
 namespace SIRAR.Tests;
 
-// in-memory repositories shared by rule and api tests
+// in-memory repositories
 public sealed class FakeCurriculum : ICurriculumRepository
 {
     public List<Module> Modules { get; } =

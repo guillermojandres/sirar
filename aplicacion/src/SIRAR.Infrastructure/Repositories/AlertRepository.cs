@@ -22,7 +22,7 @@ public sealed class AlertRepository(SirarDbContext db) : IAlertRepository
     public Task<Alert[]> GetPendingEntitiesAsync(CancellationToken cancellationToken = default) =>
         db.Alerts.Where(a => a.Status == AlertStatus.Pending).ToArrayAsync(cancellationToken);
 
-    // updated and cleared alerts are tracked entities
+    // tracked entities
     public async Task SaveAsync(Alert[] created, Alert[] updated, Alert[] cleared, CancellationToken cancellationToken = default)
     {
         db.Alerts.AddRange(created);

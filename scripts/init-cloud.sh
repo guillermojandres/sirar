@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# Initial load for free cloud databases (Neon + MongoDB Atlas) using dockerized clients.
-# Usage:
-#   NEON_URL="postgresql://user:pass@ep-xxx.neon.tech/sirar_db?sslmode=require" \
-#   ATLAS_URL="mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/" \
-#   ./scripts/init-cloud.sh
-# 05_etl_load_dw.sql is skipped: COPY from a server file is not allowed on Neon.
-# The dw is loaded afterwards from the app: Indicadores DW > Importar CSV and Sincronizar DW, or POST /api/ingesta and /api/etl/ejecutar.
+# usage: NEON_URL=... ATLAS_URL=... ./scripts/init-cloud.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -20,4 +14,4 @@ done
 echo "-> mongo seed"
 docker run --rm -i mongo:7.0 mongosh "$ATLAS_URL" --quiet < mongo/seed_nosql_events.js
 
-echo "Carga inicial completada. Siguiente paso en la app: Indicadores DW > Importar CSV con postgres/notas_historicas.csv y Sincronizar DW."
+echo "Carga inicial completada. Siguiente paso en la app: Indicadores > Importar CSV con postgres/notas_historicas.csv y Actualizar indicadores."

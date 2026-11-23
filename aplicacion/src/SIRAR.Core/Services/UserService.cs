@@ -7,7 +7,7 @@ using SIRAR.Core.Models;
 
 namespace SIRAR.Core.Services;
 
-// user management rules: uniqueness, password policy, student link, admin safety
+// user rules
 public sealed partial class UserService(
     IUserRepository userRepository,
     IStudentRepository studentRepository,
@@ -146,7 +146,7 @@ public sealed partial class UserService(
         return value;
     }
 
-    // student accounts must point to an existing, unlinked student
+    // free carnet required
     private async Task<int?> ResolveStudentAsync(string role, string? carnet, int? userId, CancellationToken cancellationToken)
     {
         if (role != Roles.Student)

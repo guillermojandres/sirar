@@ -14,7 +14,7 @@ public sealed record PasswordRequest(string Contrasena);
 [Authorize(Policy = Policies.Admin)]
 public sealed class UsersApiController(UserService userService) : ApiControllerBase
 {
-    /// <summary>Paged user search by text and role.</summary>
+    /// <summary>User search.</summary>
     [HttpGet]
     public async Task<ActionResult<UserPage>> Search([FromQuery] string? q, [FromQuery] string? rol, [FromQuery] int pagina = 1, CancellationToken cancellationToken = default) =>
         await userService.SearchAsync(q, rol, pagina, cancellationToken);
@@ -28,7 +28,7 @@ public sealed class UsersApiController(UserService userService) : ApiControllerB
     public async Task<ActionResult<UserListItem>> Get(int id, CancellationToken cancellationToken) =>
         await userService.GetAsync(id, cancellationToken);
 
-    /// <summary>Creates a user; students require an unlinked carnet.</summary>
+    /// <summary>Creates a user.</summary>
     [HttpPost]
     [ProducesResponseType<UserListItem>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

@@ -22,7 +22,7 @@ public sealed class SimulatorApiController(EnrollmentSimulatorService simulatorS
         return await simulatorService.GetStateAsync(target);
     }
 
-    /// <summary>Pushes a module after validating R1.</summary>
+    /// <summary>Adds a module.</summary>
     [HttpPost("agregar")]
     [ProducesResponseType<SimulationResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<SimulationResult>(StatusCodes.Status422UnprocessableEntity)]
@@ -51,7 +51,7 @@ public sealed class SimulatorApiController(EnrollmentSimulatorService simulatorS
         return await simulatorService.ClearAsync(target);
     }
 
-    /// <summary>Validates a full selection without saving it.</summary>
+    /// <summary>Validates a selection.</summary>
     [HttpPost("validar")]
     public async Task<ActionResult<SimulationResult>> Validate(SimulatorValidateRequest request, CancellationToken cancellationToken)
     {

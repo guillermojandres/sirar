@@ -7,7 +7,7 @@ using SIRAR.Core.Models;
 
 namespace SIRAR.Infrastructure.Reports;
 
-// sirar design system palette (light theme) for printed reports
+// light palette
 internal static class ReportTheme
 {
     public const string FontFamily = "Saira";
@@ -66,7 +66,7 @@ internal static class ReportLayout
         }
     }
 
-    // page shell shared by every report
+    // page shell
     public static byte[] Build(ReportMeta meta, Action<ColumnDescriptor> content) =>
         Document.Create(document =>
         {
@@ -165,7 +165,7 @@ internal static class ReportLayout
         });
     }
 
-    // generic table with sticky header, zebra rows and right aligned numbers
+    // generic table
     public static void DataTable<T>(this IContainer container, ReportColumn[] columns, IReadOnlyList<T> rows, Action<TableCellWriter, T> writeRow)
     {
         container.Border(0.6f).BorderColor(ReportTheme.Border).CornerRadius(8).Table(table =>

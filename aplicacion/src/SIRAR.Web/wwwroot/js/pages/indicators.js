@@ -21,7 +21,7 @@
     };
 
     const loadAll = () => {
-        // report 1: approval rate per module
+        // approval rate
         api.get('/api/reportes/tasa-aprobacion').then((rows) => {
             if (!rows.length) throw new Error('Sin hechos en el Data Warehouse.');
             const sorted = [...rows].sort((a, b) => a.approvalRate - b.approvalRate);
@@ -62,7 +62,7 @@
                 rows.map((r) => [r.code, r.name, r.total, r.approved, r.failed, r.approvalRate]));
         }).catch((error) => fail('#approvalChartWrap', error));
 
-        // report 2: cohort average over time
+        // cohort average
         api.get('/api/reportes/promedio-cohorte').then((rows) => {
             if (!rows.length) throw new Error('Sin hechos en el Data Warehouse.');
             const cycles = [...new Set(rows.map((r) => r.cycleCode))].sort();

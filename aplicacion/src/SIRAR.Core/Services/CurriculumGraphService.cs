@@ -70,7 +70,7 @@ public sealed class CurriculumGraphService(ICurriculumRepository curriculumRepos
 
     public void Invalidate() => cache.Invalidate();
 
-    // B1 direct + B2 recursive chain + blocked modules
+    // B1 + B2 chain
     public async Task<ModulePrerequisites> GetModulePrerequisitesAsync(string moduleCode, CancellationToken cancellationToken = default)
     {
         var snapshot = await GetSnapshotAsync(cancellationToken);

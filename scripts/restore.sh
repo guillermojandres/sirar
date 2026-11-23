@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Restore a backup created by backup.sh into the running compose stack.
-# Usage: ./scripts/restore.sh backups/<timestamp>
+# usage: ./scripts/restore.sh backups/<timestamp>
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

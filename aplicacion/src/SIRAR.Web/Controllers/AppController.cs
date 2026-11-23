@@ -9,7 +9,7 @@ public abstract class AppController : Controller
     protected const string SuccessKey = "Success";
     protected const string ErrorKey = "Error";
 
-    // run a write action and flash the outcome
+    // action with flash
     protected async Task<IActionResult> RunAsync(Func<Task<string>> action, string redirectAction, object? routeValues = null)
     {
         try
