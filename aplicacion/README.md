@@ -116,9 +116,9 @@ Ver `.env.example`. Ninguna credencial vive en el repositorio; en la nube se car
 
 ## Despliegue en la nube (Render + Neon + Atlas)
 
-1. **Neon**: crear la base `sirar_db` y ejecutar en orden los scripts `postgres/01` a `06` (`07` lo aplica la app al iniciar).
-2. **Atlas M0**: crear el clúster y cargar `mongo/seed_nosql_events.js` con `mongosh "<uri>" mongo/seed_nosql_events.js`.
+1. **Neon** y **Atlas M0**: crear la base `sirar_db` y el clúster.
+2. Carga inicial desde la raíz del monorepo con `NEON_URL=... ATLAS_URL=... ./scripts/init-cloud.sh` (omite `05`, el dw se carga desde la app).
 3. **Render**: New → Blueprint con `render.yaml` (o Web Service → Docker, root `aplicacion`). Definir `ConnectionStrings__Postgres` (con `SSL Mode=Require`), `MongoDb__ConnectionString` y `Jwt__Key`. Health check: `/health`.
-4. Entrar como `coordinador`: **Ingesta de datos** con `postgres/notas_historicas.csv`, luego **Sincronizar DW** y **Generar alertas**.
+4. Entrar como `coordinador`: **Indicadores DW → Importar CSV** con `postgres/notas_historicas.csv`, luego **Sincronizar DW** y **Generar alertas**.
 
 Plan gratuito de Render: el servicio se suspende tras 15 min sin tráfico y tarda ~1 min en despertar; abrir la URL unos minutos antes de la defensa.
