@@ -589,6 +589,9 @@ a { text-underline-offset: 3px; }
 .auth-feature i { color: var(--cs-brand-ink); font-size: 1.25rem; }
 .auth-panel { display: grid; place-items: center; padding: var(--cs-space-xl) 20px; }
 .auth-card { width: 100%; max-width: 420px; }
+.auth-page-single { grid-template-columns: 1fr; }
+.auth-link { color: var(--cs-brand-ink); text-decoration: none; font-weight: 500; }
+.auth-link:hover { color: var(--cs-brand-ink); text-decoration: underline; }
 .auth-card.cs-card { border-radius: var(--cs-radius-lg); padding: var(--cs-space-xl); }
 
 [data-bs-theme=dark] .auth-hero { background: var(--cs-card); }
@@ -688,14 +691,16 @@ details summary { cursor: pointer; color: var(--cs-brand-ink); font-weight: 600;
 }
 
 /* collapsible sidebar */
-.app-brand-text, .app-nav-text { white-space: nowrap; transition: opacity .15s ease; }
+.app-brand-text { white-space: nowrap; transition: opacity .15s ease; }
+.app-nav { overflow-x: hidden; }
+.app-nav-text { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; transition: opacity .15s ease; }
 .app-nav-link i { flex-shrink: 0; width: 20px; text-align: center; }
 
 @media (min-width: 992px) {
     [data-sidebar=collapsed] .app-shell > .app-sidebar { width: 76px; }
     [data-sidebar=collapsed] .app-shell > .app-sidebar .app-brand { justify-content: center; padding: 0; }
     [data-sidebar=collapsed] .app-shell > .app-sidebar .app-brand-text,
-    [data-sidebar=collapsed] .app-shell > .app-sidebar .app-nav-text { opacity: 0; width: 0; overflow: hidden; }
+    [data-sidebar=collapsed] .app-shell > .app-sidebar .app-nav-text { opacity: 0; width: 0; flex: 0 0 0; overflow: hidden; white-space: nowrap; }
     [data-sidebar=collapsed] .app-shell > .app-sidebar .app-nav { padding-inline: 10px; }
     [data-sidebar=collapsed] .app-shell > .app-sidebar .app-nav-section { padding: var(--cs-space-sm) 0; }
     [data-sidebar=collapsed] .app-shell > .app-sidebar .app-nav-section span { display: block; height: 1px; font-size: 0; background: var(--cs-border); }
