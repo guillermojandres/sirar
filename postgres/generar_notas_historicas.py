@@ -55,7 +55,7 @@ def profile_of(number):
 
 def simulate(number, rng):
     profile = profile_of(number)
-    carnet = f"{COHORT % 100}{number:04d}"
+    carnet = f"{(number * 7919 + 2203) % 10000:04d}{COHORT % 100:02d}"
     approved, failed, rows = set(), set(), []
 
     for semester, cycle in enumerate(CYCLES, start=1):

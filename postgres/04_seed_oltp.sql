@@ -9,7 +9,7 @@
 -- Genera: 1 carrera, 1 plan, 8 ciclos académicos (2023-01 a 2026-02),
 --         44 módulos reales, 42 prerrequisitos reales (DAG),
 --         200 estudiantes, inscripciones + calificaciones simuladas
---         ciclo por ciclo respetando prerrequisitos, 5 usuarios
+--         ciclo por ciclo respetando prerrequisitos, 3 usuarios de personal
 -- ============================================================
 
 -- =====================
@@ -154,6 +154,7 @@ INSERT INTO Prerrequisito (modulo_id, prerrequisito_id) VALUES
 
 -- =====================
 -- 200 Estudiantes (60 cohorte 2023, 80 cohorte 2024, 60 cohorte 2025)
+-- Carnet: 4 digitos pseudoaleatorios unicos + 2 ultimos digitos del anio de ingreso (066823 -> 2023)
 -- =====================
 DO $$
 DECLARE
@@ -168,7 +169,7 @@ DECLARE
 BEGIN
     INSERT INTO Estudiante (carnet, nombre, apellido, carrera_id, cohorte)
     SELECT
-        '23' || LPAD(gs::text, 4, '0'),
+        LPAD(((gs * 7919 + 1031) % 10000)::text, 4, '0') || '23',
         v_nombres[((gs - 1) % 20) + 1],
         v_apellidos[((gs * 7 - 1) % 20) + 1],
         1, 2023
@@ -176,7 +177,7 @@ BEGIN
 
     INSERT INTO Estudiante (carnet, nombre, apellido, carrera_id, cohorte)
     SELECT
-        '24' || LPAD(gs::text, 4, '0'),
+        LPAD(((gs * 7919 + 4271) % 10000)::text, 4, '0') || '24',
         v_nombres[((gs + 3 - 1) % 20) + 1],
         v_apellidos[((gs * 11 - 1) % 20) + 1],
         1, 2024
@@ -184,7 +185,7 @@ BEGIN
 
     INSERT INTO Estudiante (carnet, nombre, apellido, carrera_id, cohorte)
     SELECT
-        '25' || LPAD(gs::text, 4, '0'),
+        LPAD(((gs * 7919 + 6607) % 10000)::text, 4, '0') || '25',
         v_nombres[((gs + 9 - 1) % 20) + 1],
         v_apellidos[((gs * 13 - 1) % 20) + 1],
         1, 2025
@@ -323,12 +324,11 @@ BEGIN
 END $$;
 
 -- =====================
--- 5 Usuarios de Prueba
+-- 3 Usuarios de personal
 -- password_hash = SHA256 placeholder (la app ASP.NET Core usa su propio hashing)
+-- Los estudiantes reciben su usuario al iniciar la app: usuario = carnet, contrasena temporal = carnet
 -- =====================
 INSERT INTO Usuario (estudiante_id, username, password_hash, rol) VALUES
 (NULL,  'admin',    encode(sha256('sirar2026'::bytea), 'hex'), 'ADMINISTRADOR'),
 (NULL,  'coord1',   encode(sha256('sirar2026'::bytea), 'hex'), 'COORDINADOR'),
-(NULL,  'coord2',   encode(sha256('sirar2026'::bytea), 'hex'), 'COORDINADOR'),
-(61,    'est_2401',  encode(sha256('sirar2026'::bytea), 'hex'), 'ESTUDIANTE'),
-(141,   'est_2501',  encode(sha256('sirar2026'::bytea), 'hex'), 'ESTUDIANTE');
+(NULL,  'coord2',   encode(sha256('sirar2026'::bytea), 'hex'), 'COORDINADOR');

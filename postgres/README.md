@@ -88,7 +88,7 @@ docker exec -i postgres-standalone-container psql -U postgres -d sirar_db -c "
 **Probar la función de promedio acumulado:**
 ```bash
 docker exec -i postgres-standalone-container psql -U postgres -d sirar_db -c "
-  SELECT * FROM fn_calcular_promedio_acumulado('240001');
+  SELECT * FROM fn_calcular_promedio_acumulado('219024');
 "
 ```
 
