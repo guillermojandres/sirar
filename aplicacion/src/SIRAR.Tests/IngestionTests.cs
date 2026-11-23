@@ -91,7 +91,7 @@ public class IngestionTests
         Assert.Contains("El módulo XXXX no existe en el plan", reasons);
         Assert.Contains("Nota fuera del rango 0 a 10", reasons);
         Assert.Contains("La carrera ABC no existe", reasons);
-        Assert.Contains("El carnet pertenece a un estudiante activo del OLTP", reasons);
+        Assert.Contains("El carnet pertenece a un estudiante activo", reasons);
         Assert.Contains("Columnas incompletas", reasons);
     }
 

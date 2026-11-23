@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Simulador de matrícula";
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Simulador de matrícula", "Carga del próximo ciclo validada contra prerrequisitos · R1 · pila con deshacer · B5", "bi-stack")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Simulador de matrícula", "Carga del próximo ciclo", "bi-stack")' />
 
 <div class="row g-3" data-simulator>
     <div class="col-12">
@@ -61,7 +61,7 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Mi simulación</h2>
-                    <p class="cs-card-subtitle">El último paso queda arriba de la pila.</p>
+                    <p class="cs-card-subtitle">Último módulo agregado primero</p>
                 </div>
             </div>
             <div class="d-flex gap-4 mb-3">
@@ -70,7 +70,7 @@
             </div>
             <div class="sim-stack mb-3" data-sim-stack></div>
             <div data-sim-empty>
-                <partial name="Components/_EmptyState" model='new EmptyStateModel("Pila vacía", "Sin módulos en la simulación.", "bi-stack")' />
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Simulación vacía", "Sin módulos en la simulación.", "bi-stack")' />
             </div>
             <div class="d-flex gap-2">
                 <button type="button" class="btn btn-outline-primary flex-grow-1" data-sim-undo disabled><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Deshacer</button>

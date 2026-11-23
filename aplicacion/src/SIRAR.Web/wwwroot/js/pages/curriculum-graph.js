@@ -17,8 +17,7 @@
         Blocked: palette.outline
     }[state] ?? palette.outline);
 
-    // malla layout: column per suggested cycle
-    // one column per cycle; featured adds labels and more room
+    // column per cycle
     const buildElements = (modules, edges, isFeatured) => {
         const { column, row } = isFeatured ? spacing.featured : spacing.compact;
         const rows = {};
@@ -112,7 +111,7 @@
         }
     ];
 
-    // detail panel for the selected module
+    // detail panel
     const renderDetails = (panel, node, names) => {
         if (!panel) return;
         if (!node) {
@@ -177,7 +176,7 @@
                 cy.fit(undefined, 32);
             };
 
-            // readable start: fill height and anchor at first cycle
+            // initial view
             const readableView = () => {
                 const box = cy.elements().boundingBox();
                 const padding = 32;
@@ -186,7 +185,7 @@
                 cy.pan({ x: padding - box.x1 * zoom, y: (cy.height() - box.h * zoom) / 2 - box.y1 * zoom });
             };
 
-            // fit canvas height to graph proportions
+            // fit height
             const fitHeight = () => {
                 const box = cy.elements().boundingBox();
                 const width = container.clientWidth || container.parentElement.clientWidth;
@@ -198,7 +197,7 @@
             };
             fitHeight();
 
-            // detail panel only while a module is selected
+            // toggle panel
             const togglePanel = (isOpen) => {
                 if (!body || body.classList.contains('has-selection') === isOpen) return;
                 body.classList.toggle('has-selection', isOpen);
@@ -220,7 +219,7 @@
                 renderDetails(panel, node, names);
                 togglePanel(true);
                 if (!center) return;
-                // center on the module at a readable zoom
+                // center module
                 const zoom = Math.max(cy.zoom(), 0.85);
                 cy.animate({ center: { eles: node }, zoom }, { duration: 350 });
             };
@@ -267,7 +266,7 @@
             document.querySelectorAll(`[data-graph-target="${container.id}"]`).forEach((tab) =>
                 tab.addEventListener('shown.bs.tab', fitHeight));
         } catch (error) {
-            container.innerHTML = `<div class="cs-empty"><i class="bi bi-diagram-3"></i><div class="cs-empty-title">No se pudo cargar el grafo</div>${api.escapeHtml(error.message)}</div>`;
+            container.innerHTML = `<div class="cs-empty"><i class="bi bi-diagram-3"></i><div class="cs-empty-title">No se pudo cargar el mapa</div>${api.escapeHtml(error.message)}</div>`;
         }
     });
 })();

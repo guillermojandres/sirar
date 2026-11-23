@@ -7,7 +7,7 @@ public static class ImportModals
     public static ImportModalModel HistoricalGrades { get; } = new(
         "import-historical-grades",
         "Importar notas históricas",
-        "CSV hacia el esquema dw con validación de calidad y seudonimización",
+        "Validación de calidad y carnet seudonimizado",
         "bi-database-up",
         "/api/ingesta",
         "/api/ingesta/plantilla",
@@ -18,8 +18,8 @@ public static class ImportModals
             new("bi-diagram-3", "Integridad referencial"),
             new("bi-rulers", "Rangos y formatos"),
             new("bi-files", "Sin duplicados"),
-            new("bi-intersect", "Sin traslape con el OLTP"),
-            new("bi-check2-square", "Estado según nota mínima R2"),
+            new("bi-intersect", "Sin traslape con estudiantes activos"),
+            new("bi-check2-square", "Estado según nota mínima"),
             new("bi-incognito", "Carnet seudonimizado")
         ],
         [".csv", "Máximo 5 MB", "Hasta 20,000 registros"]);

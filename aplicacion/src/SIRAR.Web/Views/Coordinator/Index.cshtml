@@ -7,11 +7,11 @@
     <div>
         <div class="cs-eyebrow"><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Coordinación académica</div>
         <h1 class="cs-page-title">Panel de coordinación</h1>
-        <p class="cs-page-subtitle">Estudiantes en riesgo, cola de alertas e indicadores del Data Warehouse.</p>
+        <p class="cs-page-subtitle">Estudiantes en riesgo, alertas e indicadores</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <form asp-action="RunEtl" method="post">
-            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Sincronizar DW</button>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Actualizar indicadores</button>
         </form>
         <form asp-action="GenerateAlerts" method="post">
             <button type="submit" class="btn btn-primary"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Generar alertas</button>
@@ -21,10 +21,10 @@
 
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
-        <partial name="Components/_StatCard" model='new StatCardModel("Estudiantes", kpis.Students.ToString("N0"), "bi-people", "info", $"Índice BST: altura {Model.IndexStats.Height}")' />
+        <partial name="Components/_StatCard" model='new StatCardModel("Estudiantes", kpis.Students.ToString("N0"), "bi-people", "info", "Matriculados")' />
     </div>
     <div class="col-sm-6 col-xl-3">
-        <partial name="Components/_StatCard" model='new StatCardModel("Tasa de aprobación", $"{kpis.ApprovalRate:0.#}%", "bi-check2-circle", "primary", $"{kpis.Facts:N0} hechos en dw")' />
+        <partial name="Components/_StatCard" model='new StatCardModel("Tasa de aprobación", $"{kpis.ApprovalRate:0.#}%", "bi-check2-circle", "primary", $"{kpis.Facts:N0} registros académicos")' />
     </div>
     <div class="col-sm-6 col-xl-3">
         <partial name="Components/_StatCard" model='new StatCardModel("Alertas pendientes", kpis.PendingAlerts.ToString("N0"), "bi-bell", "warning", "En la cola de atención")' />
@@ -40,13 +40,13 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Estudiantes en riesgo</h2>
-                    <p class="cs-card-subtitle">Ranking de riesgo ordenado con Quicksort · B7</p>
+                    <p class="cs-card-subtitle">Ordenados por puntaje de riesgo</p>
                 </div>
                 <a class="btn btn-ghost btn-sm" asp-action="Alerts">Ver cola <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
             @if (Model.Ranking.Length == 0)
             {
-                <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin estudiantes en riesgo", "Las reglas R4, R5 y R6 no registran casos.", "bi-shield-check")' />
+                <partial name="Components/_EmptyState" model='new EmptyStateModel("Sin estudiantes en riesgo", "No hay alertas activas.", "bi-shield-check")' />
             }
             else
             {
@@ -83,7 +83,7 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Siguiente en la cola</h2>
-                    <p class="cs-card-subtitle">Cola FIFO · B4 · @Model.QueueCount pendientes</p>
+                    <p class="cs-card-subtitle">@Model.QueueCount pendientes</p>
                 </div>
             </div>
             @if (Model.Front is null)

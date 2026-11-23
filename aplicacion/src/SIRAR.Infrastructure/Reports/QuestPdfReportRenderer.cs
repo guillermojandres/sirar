@@ -26,7 +26,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
             column.KpiRow(
                 ("Estudiantes", Number(kpis.Students), Tones.Info),
                 ("Tasa de aprobación", $"{Number(kpis.ApprovalRate, "0.#")}%", Tones.Success),
-                ("Hechos en el DW", Number(kpis.Facts), Tones.Primary),
+                ("Registros académicos", Number(kpis.Facts), Tones.Primary),
                 ("Alertas pendientes", Number(kpis.PendingAlerts), Tones.Accent));
         }
 
@@ -95,7 +95,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
         }
 
         var maxScore = bottlenecks.Length == 0 ? 1 : (double)bottlenecks.Max(b => b.Score);
-        column.Section("Módulos cuello de botella", "Índice = tasa de reprobación × módulos que bloquea en el grafo", body =>
+        column.Section("Módulos cuello de botella", "Índice = tasa de reprobación × módulos que bloquea", body =>
             body.DataTable(
                 [new("#", 22, IsConstant: true), new("Código", 62, IsConstant: true), new("Módulo", 3),
                  new("Bloquea", 50, true, true), new("Reprobación", 66, true, true), new("Índice", 1.4f)],
@@ -122,7 +122,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
         var rows = activity.Take(standalone ? 30 : 12).ToArray();
         var maxEvents = rows.Length == 0 ? 1 : rows.Max(a => a.Events);
-        column.Section("Actividad en el aula virtual por módulo", "Agregación MongoDB sobre eventos de acceso, tareas, foros y descargas", body =>
+        column.Section("Actividad en el aula virtual por módulo", "Accesos, tareas, foros y descargas", body =>
             body.DataTable(
                 [new("Módulo", 74, IsConstant: true), new("Eventos", 60, true, true), new("Minutos", 66, true, true),
                  new("Promedio", 62, true, true), new("", 2)],
@@ -132,7 +132,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
                     .Cell(cell => cell.Bar((double)item.Events / maxEvents, ReportTheme.Info))));
     }
 
-    // line chart as vector svg; labels are laid out by questpdf to use the embedded font
+    // svg line chart
     private static readonly string[] SeriesColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
 
     private static void CohortChart(IContainer container, CohortAverageRow[] rows)
@@ -270,7 +270,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
             ("Riesgo medio", Number(report.Queue.Length - high), Tones.Info),
             ("Estudiantes", Number(report.Kpis.Students), Tones.Neutral));
 
-        column.Section("Cola de atención", "Orden FIFO priorizado por nivel de riesgo", body => AlertTable(body, report.Queue, includeStudent: true));
+        column.Section("Cola de atención", "Por orden de llegada y nivel de riesgo", body => AlertTable(body, report.Queue, includeStudent: true));
 
         column.Section("Atendidas recientemente", null, body =>
             body.DataTable(
@@ -287,7 +287,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
             ("Registros", Number(summary.TotalRows), Tones.Neutral),
             ("Cargados", Number(summary.LoadedRows), Tones.Success),
             ("Rechazados", Number(summary.RejectedRows), summary.RejectedRows > 0 ? Tones.Accent : Tones.Success),
-            ("Hechos en el DW", Number(summary.TotalFacts), Tones.Primary));
+            ("Total histórico", Number(summary.TotalFacts), Tones.Primary));
 
         column.Item().Border(0.6f).BorderColor(ReportTheme.Border).CornerRadius(8).Padding(10).Row(row =>
         {
@@ -306,7 +306,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 row.RelativeItem().Column(note =>
                 {
                     note.Item().Text("Carga sin rechazos").FontSize(11).SemiBold().FontColor(ReportTheme.Success);
-                    note.Item().Text("Todos los registros superaron las reglas de calidad: formato, rangos, integridad referencial, duplicados y traslape con el OLTP.")
+                    note.Item().Text("Todos los registros superaron las reglas de calidad: formato, rangos, integridad referencial, duplicados y traslape con estudiantes activos.")
                         .FontSize(8.5f).FontColor(ReportTheme.Text);
                 });
             });
@@ -329,7 +329,7 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
         var columns = new List<ReportColumn> { new("Algoritmo", 2.2f), new("Complejidad", 1.1f) };
         columns.AddRange(sizes.Select(size => new ReportColumn($"n = {Number(size)}", 1, true)));
-        column.Section("Tiempos medidos en milisegundos", "Mediana de 5 repeticiones sobre la biblioteca propia", body =>
+        column.Section("Tiempos medidos en milisegundos", "Mediana de 5 repeticiones", body =>
             body.DataTable(columns.ToArray(), algorithms, (row, algorithm) =>
             {
                 row.Text(algorithm, bold: true).Mono(report.Rows.First(r => r.Algorithm == algorithm).Complexity);
@@ -493,9 +493,9 @@ public sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
     private static string RuleLabel(string rule) => rule.Trim() switch
     {
-        AlertRules.Blocking => "R4 Bloqueo",
-        AlertRules.Progress => "R5 Avance",
-        AlertRules.Activity => "R6 Actividad",
+        AlertRules.Blocking => "Bloqueo",
+        AlertRules.Progress => "Avance",
+        AlertRules.Activity => "Actividad",
         var other => other
     };
 }

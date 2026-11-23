@@ -11,7 +11,7 @@ using SIRAR.Core.Structures;
 
 namespace SIRAR.Core.Services;
 
-// historical grades csv: validate, normalize and load into the dw
+// historical grades import
 public sealed partial class IngestionService(
     ICurriculumRepository curriculumRepository,
     CurriculumGraphService graphService,
@@ -189,7 +189,7 @@ public sealed partial class IngestionService(
         if (status is not (GradeStatus.Approved or GradeStatus.Failed or GradeStatus.Withdrawn))
             return (null, $"Estado {status} no válido");
         if (await studentDirectory.FindByCarnetAsync(carnet, cancellationToken) is not null)
-            return (null, "El carnet pertenece a un estudiante activo del OLTP");
+            return (null, "El carnet pertenece a un estudiante activo");
 
         var key = $"{carnet}|{moduleCode}|{cycleCode}";
         if (seen.TryGet(key, out var firstLine)) return (null, $"Duplicado de la línea {firstLine}");

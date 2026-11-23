@@ -92,7 +92,7 @@ Errores en formato `ProblemDetails` (400, 401, 403, 404, 409, 422, 500).
 
 ## Ingesta de datos
 
-Modal **Importar CSV** en Indicadores DW, o `POST /api/ingesta` (multipart, campo `archivo`). El CSV de notas históricas se valida en `IngestionService` (Core): encabezado, formato, rangos, carrera y módulo existentes, ciclo no anterior a la cohorte, duplicados, sin traslape con estudiantes del OLTP y estado según la nota mínima R2. Las filas válidas se cargan al esquema `dw` con COPY binario y UPSERT (`HistoricalGradeLoader`), los carnets se seudonimizan con SHA-256 y cada carga queda en `ingesta_historica` con el detalle de rechazos. Plantilla: `GET /api/ingesta/plantilla`. El modal es un componente reutilizable configurable por contexto. Límites: 5 MB y 20,000 registros.
+Modal **Importar CSV** en Indicadores, o `POST /api/ingesta` (multipart, campo `archivo`). El CSV de notas históricas se valida en `IngestionService` (Core): encabezado, formato, rangos, carrera y módulo existentes, ciclo no anterior a la cohorte, duplicados, sin traslape con estudiantes del OLTP y estado según la nota mínima R2. Las filas válidas se cargan al esquema `dw` con COPY binario y UPSERT (`HistoricalGradeLoader`), los carnets se seudonimizan con SHA-256 y cada carga queda en `ingesta_historica` con el detalle de rechazos. Plantilla: `GET /api/ingesta/plantilla`. El modal es un componente reutilizable configurable por contexto. Límites: 5 MB y 20,000 registros.
 
 ## Gestión de usuarios
 
@@ -119,6 +119,6 @@ Ver `.env.example`. Ninguna credencial vive en el repositorio; en la nube se car
 1. **Neon** y **Atlas M0**: crear la base `sirar_db` y el clúster.
 2. Carga inicial desde la raíz del monorepo con `NEON_URL=... ATLAS_URL=... ./scripts/init-cloud.sh` (omite `05`, el dw se carga desde la app).
 3. **Render**: New → Blueprint con `render.yaml` (o Web Service → Docker, root `aplicacion`). Definir `ConnectionStrings__Postgres` (con `SSL Mode=Require`), `MongoDb__ConnectionString` y `Jwt__Key`. Health check: `/health`.
-4. Entrar como `coordinador`: **Indicadores DW → Importar CSV** con `postgres/notas_historicas.csv`, luego **Sincronizar DW** y **Generar alertas**.
+4. Entrar como `coordinador`: **Indicadores → Importar CSV** con `postgres/notas_historicas.csv`, luego **Actualizar indicadores** y **Generar alertas**.
 
 Plan gratuito de Render: el servicio se suspende tras 15 min sin tráfico y tarda ~1 min en despertar; abrir la URL unos minutos antes de la defensa.

@@ -1,20 +1,20 @@
 @{
-    ViewData["Title"] = "Benchmark B7";
+    ViewData["Title"] = "Rendimiento de algoritmos";
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Benchmark de ordenamiento y búsqueda", "Burbuja, Quicksort y Heapsort sobre puntajes de riesgo · búsqueda secuencial y binaria sobre carnets", "bi-stopwatch", "/reportes/benchmark")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Rendimiento de algoritmos", "Ordenamiento de puntajes de riesgo y búsqueda de carnets", "bi-stopwatch", "/reportes/benchmark")' />
 
 <div data-benchmark>
     <div class="cs-card mb-3">
         <div class="d-flex flex-wrap align-items-center gap-3">
-            <button type="button" class="btn btn-primary" data-benchmark-run><i class="bi bi-play-fill" aria-hidden="true"></i>Ejecutar benchmark</button>
-            <span class="text-muted small" data-benchmark-status>1,000 · 5,000 · 20,000 elementos · biblioteca propia</span>
+            <button type="button" class="btn btn-primary" data-benchmark-run><i class="bi bi-play-fill" aria-hidden="true"></i>Ejecutar</button>
+            <span class="text-muted small" data-benchmark-status>1,000 · 5,000 · 20,000 elementos</span>
         </div>
     </div>
     <div class="row g-3">
         <div class="col-xl-7">
             <div class="cs-card h-100">
                 <div class="cs-card-header"><h2 class="cs-card-title">Tiempo vs. tamaño</h2></div>
-                <div style="position:relative;height:360px"><canvas id="benchmarkChart" role="img" aria-label="Tiempos del benchmark"></canvas></div>
+                <div style="position:relative;height:360px"><canvas id="benchmarkChart" role="img" aria-label="Tiempos de ejecución"></canvas></div>
             </div>
         </div>
         <div class="col-xl-5">
@@ -26,7 +26,6 @@
                         <tbody id="benchmarkBody"><tr><td colspan="2" class="text-muted">Sin ejecuciones</td></tr></tbody>
                     </table>
                 </div>
-                <p class="small text-muted mt-3 mb-0">Burbuja crece ~16× al cuadruplicar n · Quicksort y Heapsort ~4.5× · la búsqueda binaria se mantiene casi constante frente a la secuencial.</p>
             </div>
         </div>
     </div>

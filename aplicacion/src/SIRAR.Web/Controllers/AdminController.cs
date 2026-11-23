@@ -66,7 +66,7 @@ public sealed class AdminController(
         RunAsync(async () =>
         {
             await adminService.AddPrerequisiteAsync(module, prerequisite, cancellationToken);
-            return $"Prerrequisito registrado: {prerequisite} → {module}. El grafo sigue libre de ciclos.";
+            return $"Prerrequisito registrado: {prerequisite} → {module}.";
         }, nameof(Prerequisites));
 
     [HttpPost("prerrequisitos/eliminar")]

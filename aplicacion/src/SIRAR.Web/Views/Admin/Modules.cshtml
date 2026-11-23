@@ -3,7 +3,7 @@
     ViewData["Title"] = "Módulos";
     var prerequisiteCount = Model.Edges.GroupBy(e => e.To).ToDictionary(g => g.Key, g => g.Count());
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Módulos del plan de estudios", $"{Model.Modules.Length} módulos registrados. Los cambios invalidan el grafo en memoria y se reflejan de inmediato en la malla.", "bi-journal-bookmark")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Módulos del plan de estudios", $"{Model.Modules.Length} módulos registrados", "bi-journal-bookmark")' />
 
 <div class="row g-3">
     <div class="col-xl-4">
@@ -12,7 +12,7 @@
             <form asp-action="CreateModule" method="post">
                 <div class="mb-3">
                     <label class="form-label" for="Code">Código</label>
-                    <input id="Code" name="Code" class="form-control text-uppercase" maxlength="15" required placeholder="COIDS4504" />
+                    <input id="Code" name="Code" class="form-control text-uppercase" maxlength="15" required />
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="Name">Nombre</label>

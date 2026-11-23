@@ -6,7 +6,7 @@ using SIRAR.Core.Structures;
 
 namespace SIRAR.Core.Services;
 
-// gathers report data; rendering is delegated to the pdf renderer
+// report data
 public sealed class ReportService(
     IAnalyticsRepository analyticsRepository,
     IActivityRepository activityRepository,
@@ -19,11 +19,11 @@ public sealed class ReportService(
     {
         var (title, subtitle, slug) = section switch
         {
-            IndicatorSection.Approval => ("Tasa de aprobación por módulo", "Indicadores del Data Warehouse · inscripciones aprobadas sobre el total", "aprobacion-por-modulo"),
-            IndicatorSection.Cohorts => ("Evolución del promedio por cohorte", "Indicadores del Data Warehouse · nota final promedio por ciclo", "promedio-por-cohorte"),
-            IndicatorSection.Bottlenecks => ("Módulos cuello de botella", "Indicadores del Data Warehouse · reprobación combinada con dependientes", "cuellos-de-botella"),
-            IndicatorSection.Activity => ("Actividad en el aula virtual", "Agregación MongoDB por módulo", "actividad-por-modulo"),
-            _ => ("Indicadores del Data Warehouse", "Rendimiento académico por módulo, cohorte y cuellos de botella", "indicadores-dw")
+            IndicatorSection.Approval => ("Tasa de aprobación por módulo", "Inscripciones aprobadas sobre el total", "aprobacion-por-modulo"),
+            IndicatorSection.Cohorts => ("Evolución del promedio por cohorte", "Nota final promedio por ciclo", "promedio-por-cohorte"),
+            IndicatorSection.Bottlenecks => ("Módulos cuello de botella", "Reprobación combinada con módulos que bloquea", "cuellos-de-botella"),
+            IndicatorSection.Activity => ("Actividad en el aula virtual", "Eventos del aula virtual por módulo", "actividad-por-modulo"),
+            _ => ("Indicadores académicos", "Rendimiento por módulo, cohorte y cuellos de botella", "indicadores")
         };
 
         bool Includes(IndicatorSection part) => section == IndicatorSection.All || section == part;
@@ -80,18 +80,18 @@ public sealed class ReportService(
         var summary = await ingestionService.GetAsync(id, cancellationToken)
             ?? throw new NotFoundException($"La carga {id} no existe.");
         var report = new IngestionReport(
-            Meta("Comprobante de ingesta", $"Notas históricas · {summary.FileName}", generatedBy),
+            Meta("Comprobante de importación", $"Notas históricas · {summary.FileName}", generatedBy),
             summary);
-        return File($"ingesta-{id}", renderer.Render(report));
+        return File($"importacion-{id}", renderer.Render(report));
     }
 
     public Task<ReportFile> BenchmarkAsync(string generatedBy, CancellationToken cancellationToken = default)
     {
         var rows = BenchmarkRunner.Run(BenchmarkRunner.DefaultSizes).ToArray();
         var report = new BenchmarkReport(
-            Meta("Benchmark de ordenamiento y búsqueda", "Biblioteca propia SIRAR · B7", generatedBy),
+            Meta("Rendimiento de algoritmos", "Ordenamiento y búsqueda", generatedBy),
             rows);
-        return Task.FromResult(File("benchmark-b7", renderer.Render(report)));
+        return Task.FromResult(File("rendimiento-algoritmos", renderer.Render(report)));
     }
 
     private async Task<ModuleActivity[]> SafeModuleActivityAsync(CancellationToken cancellationToken)
@@ -102,7 +102,7 @@ public sealed class ReportService(
         }
         catch (Exception)
         {
-            // nosql unavailable: report without activity section
+            // no activity data
             return [];
         }
     }

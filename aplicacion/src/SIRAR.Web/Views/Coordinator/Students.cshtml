@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Estudiantes";
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Estudiantes", $"Índice por carnet en árbol binario de búsqueda · B3 · {Model.Stats.Count} nodos · altura {Model.Stats.Height}", "bi-people")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Estudiantes", $"{Model.Stats.Count} estudiantes matriculados", "bi-people")' />
 
 <div class="cs-card mb-3">
     <form method="get" class="row g-2 align-items-end">
@@ -18,14 +18,14 @@
 
 @if (Model.Searched)
 {
-    <div class="cs-alert cs-alert-info"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><div>No se encontró el carnet <strong>@Model.Query</strong> en el índice.</div></div>
+    <div class="cs-alert cs-alert-info"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><div>No se encontró el carnet <strong>@Model.Query</strong>.</div></div>
 }
 
 <div class="cs-card">
     <div class="cs-card-header">
         <div>
-            <h2 class="cs-card-title">Listado · recorrido in-orden</h2>
-            <p class="cs-card-subtitle">El recorrido in-orden del BST devuelve los carnets ordenados.</p>
+            <h2 class="cs-card-title">Listado</h2>
+            <p class="cs-card-subtitle">Ordenado por carnet</p>
         </div>
     </div>
     @if (Model.Results.Length == 0)

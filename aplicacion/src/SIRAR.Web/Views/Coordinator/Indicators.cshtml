@@ -1,19 +1,19 @@
 @{
-    ViewData["Title"] = "Indicadores DW";
+    ViewData["Title"] = "Indicadores";
     var importModal = ImportModals.HistoricalGrades;
 }
 <div class="cs-page-header">
     <div>
-        <div class="cs-eyebrow"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Data Warehouse · esquema dw</div>
+        <div class="cs-eyebrow"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Rendimiento académico</div>
         <h1 class="cs-page-title">Indicadores analíticos</h1>
-        <p class="cs-page-subtitle">Modelo estrella fact_rendimiento alimentado por el OLTP y la ingesta de notas históricas</p>
+        <p class="cs-page-subtitle">Aprobación, cohortes, actividad y módulos críticos</p>
     </div>
     <div class="cs-page-actions">
         <partial name="Components/_PdfButton" model='"/reportes/indicadores"' />
         <partial name="Components/_ImportButton" model="importModal" />
         <form asp-action="RunEtl" method="post">
             <input type="hidden" name="returnTo" value="indicators" />
-            <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Sincronizar DW</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Actualizar indicadores</button>
         </form>
     </div>
 </div>
@@ -53,8 +53,8 @@
         <div class="cs-card">
             <div class="cs-card-header">
                 <div>
-                    <h2 class="cs-card-title">Actividad por módulo · MongoDB</h2>
-                    <p class="cs-card-subtitle">Agregación $group sobre los eventos del aula virtual · top 10</p>
+                    <h2 class="cs-card-title">Actividad por módulo</h2>
+                    <p class="cs-card-subtitle">Eventos del aula virtual · top 10</p>
                 </div>
                 <partial name="Components/_ExportButton" model='"/reportes/indicadores/actividad"' />
             </div>
@@ -71,7 +71,7 @@
             <div class="cs-card-header">
                 <div>
                     <h2 class="cs-card-title">Módulos cuello de botella</h2>
-                    <p class="cs-card-subtitle">Reprobación alta combinada con muchos dependientes en el grafo · índice = tasa de reprobación × dependientes</p>
+                    <p class="cs-card-subtitle">Índice = tasa de reprobación × módulos que bloquea</p>
                 </div>
                 <partial name="Components/_ExportButton" model='"/reportes/indicadores/cuellos-botella"' />
             </div>

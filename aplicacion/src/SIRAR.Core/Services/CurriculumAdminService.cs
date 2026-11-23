@@ -71,7 +71,7 @@ public sealed class CurriculumAdminService(ICurriculumRepository curriculumRepos
         if (cycle is not null)
         {
             throw new BusinessRuleException(
-                $"R3: se formaría un ciclo de prerrequisitos: {string.Join(" → ", cycle)}.", "R3");
+                $"Se formaría un ciclo de prerrequisitos: {string.Join(" → ", cycle)}.", "R3");
         }
 
         await curriculumRepository.AddPrerequisiteAsync(module.Id, prerequisite.Id, cancellationToken);

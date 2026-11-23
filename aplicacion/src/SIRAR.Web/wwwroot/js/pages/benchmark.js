@@ -17,7 +17,7 @@
             const complexity = rows.find((r) => r.algorithm === name).complexity;
             return `<tr><td class="fw-semibold">${api.escapeHtml(name)}</td><td class="font-mono">${complexity}</td>${cells.map((c) => `<td class="text-end tabular">${c}</td>`).join('')}</tr>`;
         }).join('');
-        root.querySelector('#benchmarkHead').innerHTML = `<tr><th>Algoritmo</th><th>Complejidad</th>${sizes.map((s) => `<th class="text-end">n = ${s.toLocaleString('es-SV')} (ms)</th>`).join('')}</tr>`;
+        root.querySelector('#benchmarkHead').innerHTML = `<tr><th>Algoritmo</th><th>Complejidad</th>${sizes.map((s) => `<th class="text-end">n = ${s.toLocaleString('es-SV')} · ms</th>`).join('')}</tr>`;
 
         charts.create(root.querySelector('#benchmarkChart'), () => {
             const options = charts.baseOptions();
@@ -47,7 +47,7 @@
 
     const run = async () => {
         button.disabled = true;
-        status.textContent = 'Ejecutando benchmark…';
+        status.textContent = 'Ejecutando…';
         try {
             render(await api.get('/api/benchmark'));
             status.textContent = `Última ejecución: ${new Date().toLocaleTimeString('es-SV')}`;

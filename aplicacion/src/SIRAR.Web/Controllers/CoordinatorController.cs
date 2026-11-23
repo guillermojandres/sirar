@@ -34,7 +34,7 @@ public sealed class CoordinatorController(
         RunAsync(async () =>
         {
             var result = await alertEngineService.GenerateAsync(cancellationToken);
-            return $"Motor de alertas: {result.Evaluated} estudiantes evaluados, {result.Generated} alertas activas ({result.High} alto, {result.Medium} medio), {result.Cleared} resueltas en {result.Milliseconds} ms.";
+            return $"Alertas generadas: {result.Evaluated} estudiantes evaluados, {result.Generated} alertas activas ({result.High} alto, {result.Medium} medio), {result.Cleared} resueltas en {result.Milliseconds} ms.";
         }, returnTo == "alerts" ? nameof(Alerts) : nameof(Index));
 
     [HttpPost("etl/ejecutar")]
@@ -42,7 +42,7 @@ public sealed class CoordinatorController(
         RunAsync(async () =>
         {
             var result = await etlService.RunAsync(cancellationToken);
-            return $"Data Warehouse sincronizado: {result.OltpFacts} hechos desde el OLTP · {result.TotalFacts} hechos en total · {result.Milliseconds} ms.";
+            return $"Indicadores actualizados: {result.TotalFacts:N0} registros académicos.";
         }, returnTo == "indicators" ? nameof(Indicators) : nameof(Index));
 
     [HttpGet("alertas")]

@@ -1,7 +1,4 @@
--- ============================================================================
--- SIRAR - App extensions (idempotent)
--- Parameters, alert tracking columns and access audit log
--- ============================================================================
+-- app extensions, idempotent
 
 CREATE TABLE IF NOT EXISTS parametro_sistema (
     clave VARCHAR(40) PRIMARY KEY,
@@ -10,14 +7,14 @@ CREATE TABLE IF NOT EXISTS parametro_sistema (
 );
 
 INSERT INTO parametro_sistema (clave, valor, descripcion) VALUES
-    ('NOTA_MINIMA', 7.00, 'R2: nota minima de aprobacion'),
-    ('UMBRAL_BLOQUEO', 3, 'R4: modulos bloqueados (directa o indirectamente) para generar alerta'),
-    ('PORCENTAJE_AVANCE', 70, 'R5: porcentaje minimo de modulos esperados para su ciclo'),
-    ('UMBRAL_ACTIVIDAD_MIN', 60, 'R6: minutos semanales minimos en el aula virtual'),
-    ('SEMANAS_ACTIVIDAD', 4, 'R6: semanas evaluadas'),
-    ('RIESGO_MEDIO_REGLAS', 1, 'R7: reglas activas para riesgo medio'),
-    ('RIESGO_ALTO_REGLAS', 2, 'R7: reglas activas para riesgo alto')
-ON CONFLICT (clave) DO NOTHING;
+    ('NOTA_MINIMA', 7.00, 'Nota mínima de aprobación'),
+    ('UMBRAL_BLOQUEO', 3, 'Módulos bloqueados para generar alerta'),
+    ('PORCENTAJE_AVANCE', 70, 'Porcentaje mínimo de avance esperado'),
+    ('UMBRAL_ACTIVIDAD_MIN', 60, 'Minutos semanales mínimos en el aula virtual'),
+    ('SEMANAS_ACTIVIDAD', 4, 'Semanas de actividad evaluadas'),
+    ('RIESGO_MEDIO_REGLAS', 1, 'Criterios activos para riesgo medio'),
+    ('RIESGO_ALTO_REGLAS', 2, 'Criterios activos para riesgo alto')
+ON CONFLICT (clave) DO UPDATE SET descripcion = EXCLUDED.descripcion;
 
 ALTER TABLE alerta ADD COLUMN IF NOT EXISTS detalle TEXT;
 ALTER TABLE alerta ADD COLUMN IF NOT EXISTS reglas_activas INT;

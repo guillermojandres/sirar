@@ -54,9 +54,9 @@ public static class UiText
 
     public static string RuleLabel(string rule) => rule.Trim() switch
     {
-        AlertRules.Blocking => "R4 Bloqueo",
-        AlertRules.Progress => "R5 Avance",
-        AlertRules.Activity => "R6 Actividad",
+        AlertRules.Blocking => "Bloqueo",
+        AlertRules.Progress => "Avance",
+        AlertRules.Activity => "Actividad",
         var other => other
     };
 

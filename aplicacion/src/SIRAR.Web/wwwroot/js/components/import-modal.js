@@ -1,4 +1,4 @@
-// reusable csv import modal: every [data-import-modal] is configured by its data attributes
+// import modal
 (() => {
     const api = window.sirarApi;
     const escape = api.escapeHtml;
@@ -71,7 +71,7 @@
                 stat('Registros', number(summary.totalRows), 'neutral', 'bi-filetype-csv') +
                 stat('Cargados', number(summary.loadedRows), 'success', 'bi-check2-circle') +
                 stat('Rechazados', number(summary.rejectedRows), clean ? 'success' : 'error', 'bi-x-octagon') +
-                stat('Hechos en el DW', number(summary.totalFacts), 'primary', 'bi-database');
+                stat('Total histórico', number(summary.totalFacts), 'primary', 'bi-database');
 
             const rejections = summary.rejections ?? [];
             modal.querySelector('[data-import-rejections-title]').hidden = rejections.length === 0;

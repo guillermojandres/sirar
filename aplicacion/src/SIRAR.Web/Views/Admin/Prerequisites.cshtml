@@ -5,16 +5,16 @@
 }
 <div class="cs-page-header">
     <div>
-        <div class="cs-eyebrow"><i class="bi bi-share me-1" aria-hidden="true"></i>Grafo dirigido · B1</div>
+        <div class="cs-eyebrow"><i class="bi bi-share me-1" aria-hidden="true"></i>Plan de estudios</div>
         <h1 class="cs-page-title">Prerrequisitos</h1>
-        <p class="cs-page-subtitle">Mapa completo del plan de estudios. Cada alta se valida contra el grafo: si el nuevo arco cierra un ciclo, la regla R3 lo rechaza antes de guardar.</p>
+        <p class="cs-page-subtitle">Relaciones entre módulos del plan</p>
     </div>
     <span class="cs-chip @(Model.HasCycle ? "risk-high" : "risk-low")">
-        <i class="bi @(Model.HasCycle ? "bi-x-octagon-fill" : "bi-check-circle-fill")" aria-hidden="true"></i>@(Model.HasCycle ? "Grafo con ciclo" : "Grafo acíclico")
+        <i class="bi @(Model.HasCycle ? "bi-x-octagon-fill" : "bi-check-circle-fill")" aria-hidden="true"></i>@(Model.HasCycle ? "Con ciclos" : "Sin ciclos")
     </span>
 </div>
 
-<section class="cs-card graph-hero mb-4" data-graph-scope aria-label="Grafo de prerrequisitos">
+<section class="cs-card graph-hero mb-4" data-graph-scope aria-label="Mapa de prerrequisitos">
     <div class="graph-toolbar">
         <div class="graph-toolbar-stats">
             <div><span class="cs-stat-value">@Model.Modules.Length</span><span class="cs-stat-hint">módulos</span></div>
@@ -30,7 +30,7 @@
                     <option value="@module.Code">@module.Code · @module.Name</option>
                 }
             </select>
-            <div class="btn-group" role="group" aria-label="Controles del grafo">
+            <div class="btn-group" role="group" aria-label="Controles del mapa">
                 <button type="button" class="btn btn-ghost btn-icon" data-graph-action="zoom-out" aria-label="Alejar" title="Alejar"><i class="bi bi-zoom-out" aria-hidden="true"></i></button>
                 <button type="button" class="btn btn-ghost btn-icon" data-graph-action="zoom-in" aria-label="Acercar" title="Acercar"><i class="bi bi-zoom-in" aria-hidden="true"></i></button>
                 <button type="button" class="btn btn-ghost btn-icon" data-graph-action="fit" aria-label="Ajustar a la vista" title="Ajustar a la vista"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i></button>
@@ -68,7 +68,7 @@
                         <option value="">—</option>
                         @foreach (var module in Model.Modules)
                         {
-                            <option value="@module.Code">@module.Code · @module.Name (ciclo @module.SuggestedCycle)</option>
+                            <option value="@module.Code">@module.Code · @module.Name · ciclo @module.SuggestedCycle</option>
                         }
                     </select>
                 </div>
@@ -78,7 +78,7 @@
                         <option value="">—</option>
                         @foreach (var module in Model.Modules)
                         {
-                            <option value="@module.Code">@module.Code · @module.Name (ciclo @module.SuggestedCycle)</option>
+                            <option value="@module.Code">@module.Code · @module.Name · ciclo @module.SuggestedCycle</option>
                         }
                     </select>
                 </div>

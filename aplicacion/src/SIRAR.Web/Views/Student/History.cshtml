@@ -3,7 +3,7 @@
     ViewData["Title"] = "Historial académico";
     var groups = Model.Records.GroupBy(r => r.CycleCode);
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Historial académico", "Lista enlazada ordenada por ciclo académico · B6", "bi-clock-history", $"/reportes/expediente/{Model.Progress.Carnet}")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Historial académico", "Inscripciones por ciclo académico", "bi-clock-history", $"/reportes/expediente/{Model.Progress.Carnet}")' />
 
 @if (Model.Records.Length == 0)
 {
@@ -16,7 +16,7 @@ else
         <div class="cs-card mb-3">
             <div class="cs-card-header mb-3">
                 <h2 class="cs-card-title"><i class="bi bi-calendar3 me-2 text-success" aria-hidden="true"></i>Ciclo @group.Key</h2>
-                <span class="text-muted small">@group.Count() módulo(s) · @group.Sum(r => r.Credits) UV</span>
+                <span class="text-muted small">@group.Count() @(group.Count() == 1 ? "módulo" : "módulos") · @group.Sum(r => r.Credits) UV</span>
             </div>
             <div class="cs-table-wrap">
                 <table class="table cs-table">

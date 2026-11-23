@@ -5,7 +5,7 @@ using SIRAR.Core.Structures;
 
 namespace SIRAR.Core.Services;
 
-// B5: one undo stack per student
+// B5 undo stack
 public sealed class SimulationStore
 {
     private readonly Lock sync = new();
@@ -71,7 +71,7 @@ public sealed class EnrollmentSimulatorService(AcademicPathService academicPathS
             return BuildResult(stack, true, "Simulación reiniciada.");
         }));
 
-    // stateless validation of a full selection
+    // full selection check
     public async Task<SimulationResult> ValidateAsync(string carnet, string[] moduleCodes, CancellationToken cancellationToken = default)
     {
         var map = await academicPathService.GetCurriculumMapAsync(carnet, cancellationToken);
@@ -98,7 +98,7 @@ public sealed class EnrollmentSimulatorService(AcademicPathService academicPathS
         }
 
         var isValid = errors.Count == 0;
-        return BuildResult(stack, isValid, isValid ? "Selección válida." : "La selección incumple la regla R1.", errors.ToArray());
+        return BuildResult(stack, isValid, isValid ? "Selección válida." : "La selección incumple prerrequisitos.", errors.ToArray());
     }
 
     // R1: all prerequisites approved
@@ -121,7 +121,7 @@ public sealed class EnrollmentSimulatorService(AcademicPathService academicPathS
         {
             ModuleState.Approved => $"{module.Code} ya fue aprobado.",
             ModuleState.InProgress => $"{module.Code} está en curso.",
-            ModuleState.Blocked => $"R1: {module.Code} requiere aprobar {string.Join(", ", module.MissingPrerequisites)}.",
+            ModuleState.Blocked => $"{module.Code} requiere aprobar {string.Join(", ", module.MissingPrerequisites)}.",
             _ => null
         };
     }

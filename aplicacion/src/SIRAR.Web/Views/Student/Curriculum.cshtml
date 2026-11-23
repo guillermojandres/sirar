@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Malla curricular";
 }
-<partial name="Components/_PageHeader" model='new PageHeaderModel("Malla curricular", "Estado de cada módulo calculado con el grafo de prerrequisitos", "bi-diagram-3", $"/reportes/expediente/{Model.Map.Progress.Carnet}")' />
+<partial name="Components/_PageHeader" model='new PageHeaderModel("Malla curricular", "Estado de cada módulo del plan", "bi-diagram-3", $"/reportes/expediente/{Model.Map.Progress.Carnet}")' />
 <partial name="_ProgressSummary" model="Model.Map.Progress" />
 <partial name="_Curriculum" model="Model" />
 
