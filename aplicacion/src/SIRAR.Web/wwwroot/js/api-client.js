@@ -49,7 +49,21 @@ window.sirarApi = (() => {
     const escapeHtml = (value) =>
         String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+    // multipart upload with the csrf header
+    const upload = async (url, formData) => {
+        const response = await fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrfToken() },
+            body: formData
+        });
+        const data = response.headers.get('content-type')?.includes('json') ? await response.json() : null;
+        if (!response.ok) throw new Error(data?.detail ?? data?.title ?? `Error ${response.status}`);
+        return data;
+    };
+
     return {
+        upload,
         get: (url) => request('GET', url),
         post: (url, body) => request('POST', url, body ?? {}),
         put: (url, body) => request('PUT', url, body ?? {}),

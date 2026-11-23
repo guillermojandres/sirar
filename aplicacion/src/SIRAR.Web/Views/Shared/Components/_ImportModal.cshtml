@@ -1,0 +1,114 @@
+@model ImportModalModel
+@{
+    var titleId = $"{Model.Id}-title";
+}
+<div class="modal fade cs-modal" id="@Model.Id" tabindex="-1" aria-labelledby="@titleId" aria-hidden="true"
+     data-import-modal
+     data-upload-url="@Model.UploadUrl"
+     data-history-url="@Model.HistoryUrl"
+     data-report-url="@Model.ReportUrlTemplate">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="cs-stat-icon tone-primary me-3" aria-hidden="true"><i class="bi @Model.Icon"></i></span>
+                <div class="min-w-0">
+                    <h2 class="modal-title cs-card-title" id="@titleId">@Model.Title</h2>
+                    <p class="cs-card-subtitle mb-0">@Model.Subtitle</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <ul class="nav cs-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#@Model.Id-upload" type="button" role="tab" aria-selected="true">
+                            <i class="bi bi-upload me-1" aria-hidden="true"></i>Carga
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#@Model.Id-history" type="button" role="tab" aria-selected="false" data-import-history-tab>
+                            <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Historial
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="@Model.Id-upload" role="tabpanel">
+                        <div data-import-error hidden></div>
+
+                        <form data-import-form>
+                            <label class="import-drop" data-import-drop>
+                                <span class="import-drop-icon" aria-hidden="true"><i class="bi bi-cloud-arrow-up"></i></span>
+                                <span class="import-drop-title" data-import-name>Archivo CSV</span>
+                                <span class="import-drop-meta" data-import-meta>
+                                    @foreach (var limit in Model.Limits)
+                                    {
+                                        <span class="cs-chip rule-chip">@limit</span>
+                                    }
+                                </span>
+                                <input name="archivo" type="file" accept="@Model.Accept" class="visually-hidden" required />
+                            </label>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-lg-7">
+                                    <div class="form-label">Columnas</div>
+                                    <div class="cs-table-wrap">
+                                        <table class="table cs-table cs-table-compact">
+                                            <tbody>
+                                                @foreach (var column in Model.Columns)
+                                                {
+                                                    <tr><td class="font-mono">@column.Name</td><td class="text-muted">@column.Description</td></tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-lg-5">
+                                    <div class="form-label">Reglas de calidad</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var rule in Model.Rules)
+                                        {
+                                            <span class="cs-chip rule-chip"><i class="bi @rule.Icon" aria-hidden="true"></i>@rule.Label</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div data-import-result hidden>
+                            <div class="import-result-banner" data-import-banner></div>
+                            <div class="row g-2 mb-3" data-import-stats></div>
+                            <div class="form-label" data-import-rejections-title>Registros rechazados</div>
+                            <div class="cs-table-wrap import-rejections">
+                                <table class="table cs-table cs-table-compact">
+                                    <thead><tr><th class="text-end">Línea</th><th>Motivo</th><th>Contenido</th></tr></thead>
+                                    <tbody data-import-rejections></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="@Model.Id-history" role="tabpanel">
+                        <div class="cs-table-wrap">
+                            <table class="table cs-table cs-table-compact">
+                                <thead>
+                                    <tr><th>Fecha</th><th>Archivo</th><th class="text-end">Cargados</th><th class="text-end">Rechazados</th><th></th></tr>
+                                </thead>
+                                <tbody data-import-history>
+                                    <tr><td colspan="5" class="text-muted">Sin cargas registradas</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <a class="btn btn-ghost me-auto" href="@Model.TemplateUrl" download><i class="bi bi-filetype-csv" aria-hidden="true"></i>Plantilla</a>
+                <a class="btn btn-outline-primary" href="#" download data-import-report hidden><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF</a>
+                <button type="button" class="btn btn-outline-primary" data-import-reset hidden><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Nueva carga</button>
+                <button type="button" class="btn btn-primary" data-import-submit disabled><i class="bi bi-database-up" aria-hidden="true"></i><span>Procesar</span></button>
+            </div>
+        </div>
+    </div>
+</div>
